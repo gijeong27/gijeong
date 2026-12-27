@@ -546,6 +546,10 @@ nav button.unread::after{background:#ff9d92}
 #noticeList{margin-top:8px}#noticeList pre,#noticeBody p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
 #noticeDialog article{margin-bottom:10px;padding:14px;border-radius:var(--r);background:var(--tint)}#noticeDialog small{display:block;margin-top:6px;font-size:12px;color:var(--sub)}
 #noticeDialog .actions .go{flex:1}
+#homeNotice{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px 14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+#homeNotice[hidden]{display:none}#homeNotice b{flex:none;font-size:13px;color:var(--deep)}#homeNotice span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#homeNotice i{font-style:normal;color:var(--sub)}
+#noticeList small.reads{display:block;margin-top:6px;font-size:13px}#noticeList small.reads b{display:inline;font-size:13px;color:var(--deep)}#noticeList small.wait b{color:var(--berry)}
+#noticeDialog{max-height:85vh;overflow-y:auto}
 </style>
 </head>
 <body>
@@ -577,7 +581,7 @@ nav button.unread::after{background:#ff9d92}
 
 
 
-<section id="mine"><div class="top"><div><div class="mo" id="mHead"></div><small id="todayText"></small><h1 class="page" id="hello"></h1><p id="summary"></p></div><div id="dday"></div><div id="strip" aria-label="이번 주 일정"></div><div class="key"><span><i></i>회의</span><span><i class="행사"></i>행사</span><span><i class="마감"></i>내 마감·시험</span></div></div><div id="stats"></div><div class="cols"><div class="mainCol"><h2>지연·마감 임박 (3일 이내)</h2><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="urgent" class="table"></div><h2>내가 맡은 다른 일</h2><p><label><input type="checkbox" class="hideDone"> 완료한 일 숨기기</label></p><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="myList" class="table"></div><div id="helpBox" hidden><h2>도움이 필요한 팀원</h2><div id="helpList" class="table"></div></div></div><aside><h2>다가오는 일정</h2><div id="upcoming"></div></aside></div></section>
+<section id="mine"><div class="top"><div><div class="mo" id="mHead"></div><small id="todayText"></small><h1 class="page" id="hello"></h1><p id="summary"></p></div><div id="dday"></div><div id="strip" aria-label="이번 주 일정"></div><div class="key"><span><i></i>회의</span><span><i class="행사"></i>행사</span><span><i class="마감"></i>내 마감·시험</span></div></div><div id="stats"></div><button type="button" id="homeNotice" hidden></button><div class="cols"><div class="mainCol"><h2>지연·마감 임박 (3일 이내)</h2><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="urgent" class="table"></div><h2>내가 맡은 다른 일</h2><p><label><input type="checkbox" class="hideDone"> 완료한 일 숨기기</label></p><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="myList" class="table"></div><div id="helpBox" hidden><h2>도움이 필요한 팀원</h2><div id="helpList" class="table"></div></div></div><aside><h2>다가오는 일정</h2><div id="upcoming"></div></aside></div></section>
 
 <section id="tasks" hidden>
   <div class="head"><div><h1 class="page">전체 할 일</h1><p>사업별 진행률과 모든 할 일을 한눈에 봐요.</p></div><button type="button" class="go" id="newTask">+ 할 일 추가</button></div>
@@ -710,7 +714,7 @@ const ADMIN_EMAIL = "dmlrhdrlwjd@gmail.com";  // 관리자 Gmail (소문자)
 // ▲▲ 비워 두면 '연습 모드'(이 브라우저에만 저장)로 동작합니다 ▲▲
 
 const $ = s => document.querySelector(s);
-const data = { tasks: [], events: [], notes: [], members: [], classes: [], checks: [], comments: [], links: [], projects: [], chats: [], notices: [] };
+const data = { tasks: [], events: [], notes: [], members: [], classes: [], checks: [], comments: [], links: [], projects: [], chats: [], notices: [], noticeReads: [] };
 const BASE = ['축제', '간식행사', '설문조사', '간담회', '홍보', '정기회의'];
 let slotRange = [], slotDay = 0, isAdmin = !firebaseConfig.apiKey, allowed = [];
 const COLORS = ['#b9d0ff','#ffd3a1','#b5e5c4','#e0c6f5','#ffc1cf','#aee3ea','#f2e394','#d9c6b4'];
@@ -743,6 +747,7 @@ const ymd = d => d.toLocaleDateString('sv-SE');
 let month = new Date(); month.setDate(1);
 let editing = null;
 let fixedName = '';
+let mySid = '';
 let selDay = '';
 let store;
 
@@ -757,6 +762,7 @@ if (!firebaseConfig.apiKey) {
     add: (c, v) => { data[c].push({ ...v, id: crypto.randomUUID() }); keep(); },
     update: (c, id, v) => { Object.assign(data[c].find(x => x.id === id) || {}, v); keep(); },
     remove: (c, id) => { data[c] = data[c].filter(x => x.id !== id); keep(); },
+    ack: (notice, sid) => { if (!data.noticeReads.some(r => r.notice === notice && r.sid === sid)) { data.noticeReads.push({ id: notice + '_' + sid, notice, sid, at: Date.now() }); keep(); } return Promise.resolve(); },
     rsvp: (id, day, name, v) => { const ev = data.events.find(x => x.id === id); if (!ev) return; ((ev.rsvp ||= {})[day] ||= {})[name] = v; keep(); }
   };
   $('#status').textContent = '연습 모드: 아직 다른 사람과 공유되지 않습니다.';
@@ -778,6 +784,7 @@ if (!firebaseConfig.apiKey) {
     add: (c, v) => F.addDoc(F.collection(db, c), v).catch(fail),
     update: (c, id, v) => F.updateDoc(F.doc(db, c, id), v).catch(fail),
     remove: (c, id) => F.deleteDoc(F.doc(db, c, id)).catch(fail),
+    ack: (notice, sid) => F.setDoc(F.doc(db, 'noticeReads', notice + '_' + sid), { notice, sid, at: Date.now() }),
     rsvp: (id, day, name, v) => F.updateDoc(F.doc(db, 'events', id), new F.FieldPath('rsvp', day, name), v).catch(fail)
   };
   $('#login').hidden = false;
@@ -812,11 +819,12 @@ if (!firebaseConfig.apiKey) {
     isAdmin = !!user && user.email === ADMIN_EMAIL;
     allowed = [];
     fixedName = '';
+    mySid = sid;
     if (sid) myName = '';
     store.allow = (id, name) => F.setDoc(F.doc(db, 'allowed', id), { at: Date.now(), name }).catch(fail);
     store.deny = email => F.deleteDoc(F.doc(db, 'allowed', email)).catch(fail);
     if (ok) {
-      stops = Object.keys(data).map(c => F.onSnapshot(F.collection(db, c), snap => {
+      stops = Object.keys(data).filter(c => c !== 'noticeReads' || isAdmin).map(c => F.onSnapshot(F.collection(db, c), snap => {
         data[c] = snap.docs.map(d => ({ ...d.data(), id: d.id }));
         render();
       }, fail));
@@ -883,19 +891,32 @@ function renderRsvp() {
 }
 
 // 전체 공지: 아직 확인하지 않은 공지를 들어오자마자 보여 줌
-let noticeShown = 0;
+let noticeShown = [], noticeLater = 0;
 const noticeDate = at => new Date(at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const seenKey = () => 'noticeSeen' + mySid;
+const readSeen = () => { try { return +localStorage.getItem(seenKey()) || 0; } catch { return 0; } };
+const writeSeen = at => { try { localStorage.setItem(seenKey(), at); } catch {} };
+function openNotices(list) {
+  noticeShown = list;
+  $('#noticeBody').innerHTML = list.map(n => `<article><p>${esc(n.text)}</p><small>${noticeDate(n.at)}</small></article>`).join('');
+  if (!$('#noticeDialog').open) $('#noticeDialog').showModal();
+}
 function renderNotices() {
   const list = [...data.notices].sort((a, b) => b.at - a.at);
+  const roster = firebaseConfig.apiKey ? allowed : data.members.map(m => ({ id: m.name, name: m.name }));
   $('#noticeAdmin').hidden = !isAdmin;
-  $('#noticeList').innerHTML = list.map(n => `<div class="row"><span><pre>${esc(n.text)}</pre><small>${noticeDate(n.at)}</small></span><button data-del="notices:${esc(n.id)}">삭제</button></div>`).join('');
-  let seen = 0;
-  try { seen = +localStorage.getItem('noticeSeen') || 0; } catch {}
-  const fresh = list.filter(n => n.at > seen).slice(0, 3), box = $('#noticeDialog');
-  if ($('main').hidden || !fresh.length) { if (box.open) box.close(); return; }
-  noticeShown = fresh[0].at;
-  $('#noticeBody').innerHTML = fresh.map(n => `<article><p>${esc(n.text)}</p><small>${noticeDate(n.at)}</small></article>`).join('');
-  if (!box.open && !document.querySelector('dialog[open]')) box.showModal();
+  $('#noticeList').innerHTML = !isAdmin ? '' : list.map(n => {
+    const read = new Set(data.noticeReads.filter(r => r.notice === n.id).map(r => r.sid));
+    const done = roster.filter(m => read.has(m.id)), wait = roster.filter(m => !read.has(m.id));
+    const names = l => esc(l.map(m => m.name || m.id).join(', ') || '없음');
+    return `<div class="row"><span><pre>${esc(n.text)}</pre><small>${noticeDate(n.at)}</small><small class="reads"><b>확인 ${done.length}</b> ${names(done)}</small><small class="reads wait"><b>미확인 ${wait.length}</b> ${names(wait)}</small></span><button data-del="notices:${esc(n.id)}">삭제</button></div>`;
+  }).join('');
+  $('#homeNotice').hidden = !list.length;
+  $('#homeNotice').innerHTML = list.length ? `<b>📢 공지</b><span>${esc(list[0].text)}</span><i>›</i>` : '';
+  const box = $('#noticeDialog');
+  if ($('main').hidden) { if (box.open) box.close(); return; }
+  const seen = Math.max(readSeen(), noticeLater), fresh = list.filter(n => n.at > seen);
+  if (fresh.length && !box.open && !document.querySelector('dialog[open]')) openNotices(fresh);
 }
 
 function render() {
@@ -1280,6 +1301,7 @@ document.addEventListener('click', e => {
     if (!ok) return;
     const [c, id] = del.split(':');
     store.remove(c, id);
+    if (c === 'notices') data.noticeReads.filter(x => x.notice === id).forEach(x => store.remove('noticeReads', x.id));
     if (c === 'tasks') for (const k of ['checks', 'comments']) data[k].filter(x => x.taskId === id).forEach(x => store.remove(k, x.id));
   });
   if (edit) {
@@ -1400,16 +1422,21 @@ $('#noticeForm').onsubmit = e => {
   const text = e.target.elements.text.value.trim();
   if (!isAdmin || !text) return;
   const at = Date.now();
-  try { localStorage.setItem('noticeSeen', at); } catch {}
+  writeSeen(at);
   store.add('notices', { text, at });
   e.target.reset();
   toast('공지를 보냈어요.');
 };
-$('#noticeOk').onclick = () => $('#noticeDialog').close();
-$('#noticeDialog').addEventListener('close', () => {
-  if ($('main').hidden) return;
-  try { localStorage.setItem('noticeSeen', noticeShown); } catch {}
-});
+$('#noticeOk').onclick = () => {
+  const shown = noticeShown, before = readSeen(), latest = Math.max(before, ...shown.map(n => n.at));
+  const sid = firebaseConfig.apiKey ? mySid : myName;
+  writeSeen(latest);
+  $('#noticeDialog').close();
+  if (sid) Promise.all(shown.map(n => store.ack(n.id, sid))).catch(e => { writeSeen(before); noticeLater = latest; fail(e); });
+};
+// 버튼을 누르지 않고 닫으면 확인으로 치지 않고, 다음에 다시 보여 줌
+$('#noticeDialog').addEventListener('close', () => { noticeLater = Math.max(noticeLater, ...noticeShown.map(n => n.at)); });
+$('#homeNotice').onclick = () => openNotices([...data.notices].sort((a, b) => b.at - a.at).slice(0, 10));
 $('#chatForm').onsubmit = e => {
   e.preventDefault();
   const input = e.target.elements.text, text = input.value.trim();
