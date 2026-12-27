@@ -550,6 +550,15 @@ nav button.unread::after{background:#ff9d92}
 #homeNotice[hidden]{display:none}#homeNotice b{flex:none;font-size:13px;color:var(--deep)}#homeNotice span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#homeNotice i{font-style:normal;color:var(--sub)}
 #noticeList small.reads{display:block;margin-top:6px;font-size:13px}#noticeList small.reads b{display:inline;font-size:13px;color:var(--deep)}#noticeList small.wait b{color:var(--berry)}
 #noticeDialog{max-height:85vh;overflow-y:auto}
+#nightNote{margin:12px 0 0;padding:12px 14px;text-align:center;font-size:14px;font-weight:600;color:#f1d28a;background:#213a61;border-radius:var(--r)}
+#nightNote[hidden]{display:none}
+header .logos{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.egg{position:fixed;z-index:50;pointer-events:none;line-height:1}
+.egg.eagle{left:0;top:40vh;font-size:96px;animation:fly 2.4s ease-in-out forwards}
+.egg.food{top:-50px;font-size:32px;animation:rain 2.2s ease-in both}
+@keyframes fly{0%{transform:translate(105vw,20vh) rotate(8deg)}50%{transform:translate(40vw,-16vh) rotate(-8deg) scale(1.35)}100%{transform:translate(-140px,-30vh) rotate(6deg)}}
+@keyframes rain{from{transform:translateY(0) rotate(0)}to{transform:translateY(110vh) rotate(300deg)}}
+#eventScope{justify-content:flex-end;margin-bottom:8px}.rsvpBtns[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -581,7 +590,7 @@ nav button.unread::after{background:#ff9d92}
 
 
 
-<section id="mine"><div class="top"><div><div class="mo" id="mHead"></div><small id="todayText"></small><h1 class="page" id="hello"></h1><p id="summary"></p></div><div id="dday"></div><div id="strip" aria-label="이번 주 일정"></div><div class="key"><span><i></i>회의</span><span><i class="행사"></i>행사</span><span><i class="마감"></i>내 마감·시험</span></div></div><div id="stats"></div><button type="button" id="homeNotice" hidden></button><div class="cols"><div class="mainCol"><h2>지연·마감 임박 (3일 이내)</h2><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="urgent" class="table"></div><h2>내가 맡은 다른 일</h2><p><label><input type="checkbox" class="hideDone"> 완료한 일 숨기기</label></p><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="myList" class="table"></div><div id="helpBox" hidden><h2>도움이 필요한 팀원</h2><div id="helpList" class="table"></div></div></div><aside><h2>다가오는 일정</h2><div id="upcoming"></div></aside></div></section>
+<section id="mine"><div class="top"><div><div class="mo" id="mHead"></div><small id="todayText"></small><h1 class="page" id="hello"></h1><p id="summary"></p></div><div id="dday"></div><div id="strip" aria-label="이번 주 일정"></div><div class="key"><span><i></i>회의</span><span><i class="행사"></i>행사</span><span><i class="마감"></i>내 마감·시험</span></div></div><div id="stats"></div><button type="button" id="homeNotice" hidden></button><p id="nightNote" hidden>🌙 아직 안 자요? 할 일은 내일의 내가 할게요</p><div class="cols"><div class="mainCol"><h2>지연·마감 임박 (3일 이내)</h2><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="urgent" class="table"></div><h2>내가 맡은 다른 일</h2><p><label><input type="checkbox" class="hideDone"> 완료한 일 숨기기</label></p><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="myList" class="table"></div><div id="helpBox" hidden><h2>도움이 필요한 팀원</h2><div id="helpList" class="table"></div></div></div><aside><h2>다가오는 일정</h2><div id="upcoming"></div></aside></div></section>
 
 <section id="tasks" hidden>
   <div class="head"><div><h1 class="page">전체 할 일</h1><p>사업별 진행률과 모든 할 일을 한눈에 봐요.</p></div><button type="button" class="go" id="newTask">+ 할 일 추가</button></div>
@@ -592,6 +601,7 @@ nav button.unread::after{background:#ff9d92}
 <section id="cal" hidden>
   <div class="head"><div><h1 class="page">캘린더</h1><p>빈 곳을 누르면 일정을 추가하고, 일정이나 마감을 누르면 내용이 열려요.</p></div><button type="button" class="go" id="newEvent">+ 일정 추가</button></div>
   <h2><button id="prev" aria-label="이전 달">&lt;</button> <span id="month"></span> <button id="next" aria-label="다음 달">&gt;</button></h2>
+  <div class="chips" id="eventScope"><label><input type="radio" name="scope" value="mine" checked><span>내 일정</span></label><label><input type="radio" name="scope" value="all"><span>전체 일정</span></label></div>
   <div class="cal" id="grid"></div><div id="agenda"></div>
   <h2>이 달의 일정</h2><div id="eventList" class="list"></div>
 </section>
@@ -658,7 +668,7 @@ nav button.unread::after{background:#ff9d92}
 <dialog id="eventDialog">
   <h2 id="eventTitle">일정 추가</h2>
   <div id="rsvp" hidden></div>
-  <form id="eventForm"><label class="field full"><span>일정 이름</span><input name="title" required></label><label class="field "><span>날짜</span><input name="date" type="date" required></label><label class="field "><span>종류</span><select name="type"><option>회의</option><option>행사</option><option>시험</option></select></label><label class="field"><span>시작 (선택)</span><input name="start" type="time"></label><label class="field"><span>끝 (선택)</span><input name="end" type="time"></label><label class="full"><input name="repeat" type="checkbox"> 매주 반복</label><label class="field full"><span>반복 종료일 (선택)</span><input name="until" type="date"></label><div class="actions"><button type="button" id="delOne">이 날짜만 삭제</button><button type="button" id="delEvent">삭제</button><button class="go">저장</button></div></form>
+  <form id="eventForm"><label class="field full"><span>일정 이름</span><input name="title" required></label><label class="field "><span>날짜</span><input name="date" type="date" required></label><label class="field "><span>종류</span><select name="type"><option>회의</option><option>행사</option><option>시험</option></select></label><label class="field"><span>시작 (선택)</span><input name="start" type="time"></label><label class="field"><span>끝 (선택)</span><input name="end" type="time"></label><div class="field full"><span>참여하는 사람 (안 고르면 모두)</span><div class="chips" id="peopleChips"></div></div><label class="full"><input name="repeat" type="checkbox"> 매주 반복</label><label class="field full"><span>반복 종료일 (선택)</span><input name="until" type="date"></label><div class="actions"><button type="button" id="delOne">이 날짜만 삭제</button><button type="button" id="delEvent">삭제</button><button class="go">저장</button></div></form>
   <button type="button" class="x" id="eventClose" aria-label="닫기">×</button>
 </dialog>
 <dialog id="noticeDialog">
@@ -673,7 +683,7 @@ nav button.unread::after{background:#ff9d92}
 </dialog>
 <dialog id="classDialog">
   <h2>수업·알바 추가</h2>
-  <form id="classForm"><div class="field full"><span>누구의 시간인가요?</span><div class="chips" id="classChips"></div></div><label class="field full"><span>수업 이름</span><input name="title" required></label><label class="field full"><span>요일</span><select name="day"><option>월</option><option>화</option><option>수</option><option>목</option><option>금</option></select></label><label class="field "><span>시작</span><input name="start" type="time" min="09:00" max="23:59" required></label><label class="field "><span>끝 (밤 12시는 오전 12:00)</span><input name="end" type="time" required></label><div class="actions"><button type="button" id="delClass">삭제</button><button class="go">저장</button></div></form>
+  <form id="classForm"><div class="field full"><span>내 시간표</span><div class="chips" id="classChips"></div></div><label class="field full"><span>수업 이름</span><input name="title" required></label><label class="field full"><span>요일</span><select name="day"><option>월</option><option>화</option><option>수</option><option>목</option><option>금</option></select></label><label class="field "><span>시작</span><input name="start" type="time" min="09:00" max="23:59" required></label><label class="field "><span>끝 (밤 12시는 오전 12:00)</span><input name="end" type="time" required></label><div class="actions"><button type="button" id="delClass">삭제</button><button class="go">저장</button></div></form>
   <button type="button" class="x" id="classClose" aria-label="닫기">×</button>
 </dialog>
 <dialog id="meet">
@@ -747,6 +757,7 @@ const ymd = d => d.toLocaleDateString('sv-SE');
 let month = new Date(); month.setDate(1);
 let editing = null;
 let fixedName = '';
+let allEvents = false;
 let mySid = '';
 let selDay = '';
 let store;
@@ -883,10 +894,10 @@ function renderRsvp() {
   box.hidden = !ev || ev.type === '시험';
   if (box.hidden) return;
   const answers = ev.rsvp?.[rsvpAt.day] || {};
-  const names = [...new Set([...data.members.map(m => m.name), ...Object.keys(answers), myName].filter(Boolean))];
+  const names = [...new Set((ev.people?.length ? ev.people : [...data.members.map(m => m.name), ...Object.keys(answers), myName]).filter(Boolean))];
   const group = (label, list) => `<p><b>${label} ${list.length}</b> ${esc(list.join(', '))}</p>`;
   box.innerHTML = `<h3>참석 조사 <small>${+rsvpAt.day.slice(5, 7)}월 ${+rsvpAt.day.slice(8)}일</small></h3>
-    <div class="rsvpBtns">${['참석', '불참'].map(v => `<button type="button" data-rsvp="${v}" aria-pressed="${answers[myName] === v}">${v}</button>`).join('')}</div>
+    <div class="rsvpBtns" ${ev.people?.length && !ev.people.includes(myName) ? 'hidden' : ''}>${['참석', '불참'].map(v => `<button type="button" data-rsvp="${v}" aria-pressed="${answers[myName] === v}">${v}</button>`).join('')}</div>
     ${['참석', '불참'].map(v => group(v, names.filter(n => answers[n] === v))).join('')}${group('미응답', names.filter(n => !answers[n]))}`;
 }
 
@@ -933,7 +944,10 @@ function render() {
   $('#me').closest('label').hidden = memberLogin;
   $('#me').innerHTML = '<option value="">선택</option>' + names.map(n => `<option ${n === me ? 'selected' : ''}>${esc(n)}</option>`).join('');
   chips('#ownerChips', names, 'checkbox', 'owners', picked('#ownerChips'));
-  chips('#classChips', names, 'radio', 'member', picked('#classChips').length ? picked('#classChips') : [me]);
+  chips('#peopleChips', names, 'checkbox', 'people', picked('#peopleChips'));
+  const forMe = e => !e.people?.length || !me || e.people.includes(me);
+  const myEvents = data.events.filter(forMe), calEvents = allEvents ? data.events : myEvents;
+  chips('#classChips', isAdmin ? names : me ? [me] : [], 'radio', 'member', isAdmin && picked('#classChips').length ? picked('#classChips') : [me]);
   view = names.filter(n => !hidden.has(n));
   chips('#viewChips', names, 'checkbox', 'view', view);
   const empty = view.filter(n => !data.classes.some(c => c.member === n));
@@ -1000,7 +1014,7 @@ function render() {
     const title = !me ? (memberLogin ? '이름 등록이<br>필요해요' : '내 이름을<br>골라 주세요') : urgent ? `3일 안에 챙길 일이<br><em>${urgent}개</em> 있어요` : '지금은<br>급한 일이 없어요';
     $('#mHead').innerHTML = `<small>${esc(new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }))}${me ? ` · ${esc(me)}님` : ''}</small><h1>${title}</h1>${late ? `<p>마감이 지난 일 ${late}개가 있어요</p>` : ''}`;
   }
-  const coming = data.events.map(e => ({ ...e, date: nextDate(e, today) })).filter(e => e.date).sort(byTime).slice(0, 8);
+  const coming = myEvents.map(e => ({ ...e, date: nextDate(e, today) })).filter(e => e.date).sort(byTime).slice(0, 8);
   fill('#upcoming', coming.map(e => `<button type="button" class="ev" data-ev="${e.id}|${e.date}"><b>${+e.date.slice(8)}<small>${+e.date.slice(5, 7)}월 (${'일월화수목금토'[weekday(e.date)]})</small></b><span>${esc(e.title)}<small>${span(e) ? esc(span(e)) + ' · ' : ''}${esc(e.type)}${e.repeat ? ' · 매주 반복' : ''}${rsvpCount(e, e.date)}</small></span></button>`).join(''), '예정된 일정이 없어요. 캘린더에서 추가해 보세요.');
   const open = my.filter(t => t.status !== '완료');
   const monday = new Date(today + 'T00:00');
@@ -1009,17 +1023,17 @@ function render() {
     const d = new Date(monday);
     d.setDate(d.getDate() + i);
     const day = ymd(d);
-    const items = [...data.events.filter(e => occurs(e, day)).map(e => [e.type, e.title]), ...open.filter(t => t.due === day).map(t => ['마감', t.title])];
+    const items = [...myEvents.filter(e => occurs(e, day)).map(e => [e.type, e.title]), ...open.filter(t => t.due === day).map(t => ['마감', t.title])];
     return `<button type="button" class="${day === today ? 'now' : ''}" data-week="${day}" aria-label="${d.getMonth() + 1}월 ${d.getDate()}일, ${esc(items.map(x => x.join(' ')).join(', ') || '일정 없음')}">${'일월화수목금토'[d.getDay()]}<b>${d.getDate()}</b><span>${items.slice(0, 4).map(x => `<i class="${esc(x[0])}"></i>`).join('')}</span></button>`;
   }).join('');
   $('#stats').innerHTML = [['남은 할 일', open.length], ['3일 내 마감·지연', open.filter(t => t.due <= soon).length, open.some(t => t.due < today)], ['도움 필요', open.filter(t => t.status === '도움 필요').length, open.some(t => t.status === '도움 필요')], ['내 완료율', (my.length ? Math.round((my.length - open.length) / my.length * 100) : 0) + '%']]
     .map(([label, n, alert]) => `<div class="${alert ? 'alert' : ''}">${label}<b>${n}</b></div>`).join('');
-  const next = data.events.filter(e => e.type === '행사').map(e => ({ ...e, date: nextDate(e, today) })).filter(e => e.date).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const next = myEvents.filter(e => e.type === '행사').map(e => ({ ...e, date: nextDate(e, today) })).filter(e => e.date).sort((a, b) => a.date.localeCompare(b.date))[0];
   const left = next && Math.round((new Date(next.date) - new Date(today)) / 864e5);
   $('#dday').innerHTML = next ? `${esc(next.title)}<b>${left ? 'D-' + left : 'D-DAY'}</b>${esc(next.date)}` : '캘린더에 ‘행사’를 등록하면 D-day가 보여요.';
   fill('#linkList', [...data.links].sort((a, b) => a.project.localeCompare(b.project)).map(l => `<div class="row"><span><b>${/^https?:\/\//i.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a>` : esc(l.title)}</b><small><i class="tag proj" style="--c:${projectColor(l.project)}">${esc(l.project)}</i></small></span><button data-link="${l.id}">수정</button><button data-del="links:${l.id}">삭제</button></div>`).join(''), '기획안, 예산안, 드라이브 폴더 링크를 모아 두세요.<br><button type="button" class="go" id="firstLink">+ 첫 자료 추가</button>');
   fill('#classList', data.classes.filter(c => view.includes(c.member)).sort((a, b) => (a.member + '월화수목금'.indexOf(a.day) + a.start).localeCompare(b.member + '월화수목금'.indexOf(b.day) + b.start))
-    .map(c => `<div class="row"><span><b>${esc(c.member)}</b> ${esc(c.day)} ${esc(c.start)}~${esc(c.end)}<br>${esc(c.title)}</span><button data-cls="${c.id}">수정</button><button data-del="classes:${c.id}">삭제</button></div>`).join(''), '등록된 시간이 없어요. 9시부터 24시 사이로 넣어 주세요.');
+    .map(c => `<div class="row"><span><b>${esc(c.member)}</b> ${esc(c.day)} ${esc(c.start)}~${esc(c.end)}<br>${esc(c.title)}</span>${isAdmin || c.member === me ? `<button data-cls="${c.id}">수정</button><button data-del="classes:${c.id}">삭제</button>` : ''}</div>`).join(''), '등록된 시간이 없어요. 9시부터 24시 사이로 넣어 주세요.');
   const myCount = data.classes.filter(c => me && c.member === me).length;
   $('#clearMine').hidden = !myCount; $('#clearMine').textContent = `내 시간표 전체 삭제 (${myCount}개)`;
   $('#clearAll').hidden = !isAdmin || !data.classes.length; $('#clearAll').textContent = `모두의 시간표 삭제 (${data.classes.length}개)`;
@@ -1058,16 +1072,16 @@ function render() {
   for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
     const day = ymd(new Date(y, m, d));
     cells += `<div class="date ${day === ymd(new Date()) ? 'today' : ''}" data-day="${day}" role="button" tabindex="0" aria-label="${m + 1}월 ${d}일 일정 추가"><b>${d}</b>
-      ${data.events.filter(e => occurs(e, day)).sort((a, b) => (a.start || '').localeCompare(b.start || '')).map(e => `<i role="button" tabindex="0" data-ev="${e.id}|${day}" class="${e.type === '시험' ? 'exam' : ''}" title="${esc(span(e) + ' ' + e.title)}">${e.start ? `<span class="tm">${esc(e.start)} </span>` : ''}${esc(e.title)}</i>`).join('')}
+      ${calEvents.filter(e => occurs(e, day)).sort((a, b) => (a.start || '').localeCompare(b.start || '')).map(e => `<i role="button" tabindex="0" data-ev="${e.id}|${day}" class="${e.type === '시험' ? 'exam' : ''}" title="${esc(span(e) + ' ' + e.title)}">${e.start ? `<span class="tm">${esc(e.start)} </span>` : ''}${esc(e.title)}</i>`).join('')}
       ${tasks.filter(t => t.due === day && t.status !== '완료').map(t => `<i role="button" tabindex="0" data-task="${t.id}" class="proj" style="--c:${projectColor(t.project)}" title="${esc(t.title)}"><span class="pre">마감: </span>${esc(t.title)}</i>`).join('')}</div>`;
   }
   $('#grid').innerHTML = cells + '<div></div>'.repeat((7 - (month.getDay() + new Date(y, m + 1, 0).getDate()) % 7) % 7);
-  fill('#eventList', data.events.filter(e => Array.from({ length: new Date(y, m + 1, 0).getDate() }, (_, i) => ymd(new Date(y, m, i + 1))).some(d => occurs(e, d))).sort(byTime)
-    .map(e => { const f = e.repeat ? Array.from({ length: 31 }, (_, i) => ymd(new Date(y, m, i + 1))).find(d => d.startsWith(ymd(month).slice(0, 7)) && occurs(e, d)) : e.date; return `<div class="row"><span class="pcOnly">${esc(e.date)}${e.repeat ? `부터 매주${e.until ? ' (' + esc(e.until) + '까지)' : ''}` : ''} ${esc(span(e))} [${esc(e.type)}] <b>${esc(e.title)}</b></span><span class="mo evm"><em>${+f.slice(8)}<small>${'일월화수목금토'[weekday(f)]}</small></em><span><b>${esc(e.title)}</b><small>${esc([span(e), e.type, e.repeat ? '매주 반복' : ''].filter(Boolean).join(' · '))}</small></span></span><button data-ev="${e.id}|">수정</button><button data-del="events:${e.id}">삭제</button></div>`; }).join(''), '등록된 일정이 없습니다.');
+  fill('#eventList', calEvents.filter(e => Array.from({ length: new Date(y, m + 1, 0).getDate() }, (_, i) => ymd(new Date(y, m, i + 1))).some(d => occurs(e, d))).sort(byTime)
+    .map(e => { const f = e.repeat ? Array.from({ length: 31 }, (_, i) => ymd(new Date(y, m, i + 1))).find(d => d.startsWith(ymd(month).slice(0, 7)) && occurs(e, d)) : e.date; return `<div class="row"><span class="pcOnly">${esc(e.date)}${e.repeat ? `부터 매주${e.until ? ' (' + esc(e.until) + '까지)' : ''}` : ''} ${esc(span(e))} [${esc(e.type)}] <b>${esc(e.title)}</b>${e.people?.length ? ` · ${esc(e.people.join(', '))}` : ''}</span><span class="mo evm"><em>${+f.slice(8)}<small>${'일월화수목금토'[weekday(f)]}</small></em><span><b>${esc(e.title)}</b><small>${esc([span(e), e.type, e.repeat ? '매주 반복' : '', e.people?.join(', ')].filter(Boolean).join(' · '))}</small></span></span><button data-ev="${e.id}|">수정</button><button data-del="events:${e.id}">삭제</button></div>`; }).join(''), '등록된 일정이 없습니다.');
   const prefix = ymd(month).slice(0, 7);
   if (!selDay.startsWith(prefix)) selDay = today.startsWith(prefix) ? today : prefix + '-01';
   $('#grid [data-day="' + selDay + '"]')?.classList.add('picked');
-  const list = data.events.filter(e => occurs(e, selDay)).map(e => `<button type="button" data-ev="${e.id}|${selDay}"><b>${esc(e.title)}</b><br><small>${esc([span(e), e.type].filter(Boolean).join(' · ') + rsvpCount(e, selDay))}</small></button>`)
+  const list = calEvents.filter(e => occurs(e, selDay)).map(e => `<button type="button" data-ev="${e.id}|${selDay}"><b>${esc(e.title)}</b><br><small>${esc([span(e), e.type].filter(Boolean).join(' · ') + rsvpCount(e, selDay))}</small></button>`)
     .concat(tasks.filter(t => t.due === selDay && t.status !== '완료').map(t => `<button type="button" data-open="${t.id}"><b>${esc(t.title)}</b><br><small>${esc(t.project)} 마감</small></button>`));
   $('#agenda').innerHTML = `<h2>${+selDay.slice(5, 7)}월 ${+selDay.slice(8)}일</h2>${list.join('') || '<div class="empty">이 날은 일정이 없어요.</div>'}<button type="button" class="go" data-add="${selDay}">+ 이 날 일정 추가</button>`;
   fill('#noteList', [...data.notes].sort((a, b) => b.date.localeCompare(a.date))
@@ -1140,10 +1154,12 @@ function ask(text, { input = false, cancel = true } = {}) {
 }
 const notice = text => ask(text, { cancel: false });
 function openClass(day, start, end) {
+  if (!isAdmin && !myName) return notice('‘내 이름’이 있어야 시간표를 넣을 수 있어요.');
   const f = $('#classForm'), shown = picked('#viewChips');
   f.reset();
   $('#delClass').hidden = true;
-  const name = shown.length === 1 ? shown[0] : myName;
+  const name = isAdmin && shown.length === 1 ? shown[0] : myName;
+  f.querySelector('#classChips').previousElementSibling.textContent = isAdmin ? '누구의 시간인가요?' : '내 시간표';
   f.querySelectorAll('#classChips input').forEach(i => i.checked = i.value === name);
   f.elements.day.value = day; f.elements.start.value = start; f.elements.end.value = end === '24:00' ? '00:00' : end;
   $('#classDialog').showModal();
@@ -1208,6 +1224,7 @@ function openEvent(date, id, day) {
     for (const k of ['title', 'date', 'type', 'start', 'end', 'until']) f.elements[k].value = (v[k] === '24:00' ? '00:00' : v[k]) || '';
     f.elements.repeat.checked = !!v.repeat;
   }
+  document.querySelectorAll('#peopleChips input').forEach(i => i.checked = !!ev?.people?.includes(i.value));
   $('#eventTitle').textContent = ev ? '일정 수정' : '일정 추가';
   $('#delEvent').hidden = !ev;
   $('#delEvent').textContent = ev?.repeat ? '전체 삭제' : '삭제';
@@ -1253,6 +1270,7 @@ document.addEventListener('click', e => {
   if (b.dataset.ev) { const [id, day] = b.dataset.ev.split('|'); openEvent(day, id, day); }
   if (b.dataset.cls) {
     const c = data.classes.find(x => x.id === b.dataset.cls);
+    if (!isAdmin && c.member !== myName) return notice(`${c.member}님의 시간표는 본인만 수정할 수 있어요.`);
     openClass(c.day, c.start, c.end);
     ed.classes = c.id;
     $('#classForm').elements.title.value = c.title;
@@ -1335,6 +1353,7 @@ document.addEventListener('change', async e => {
   if (el.name === 'who') { who = el.value === '모든 사람' ? '' : el.value; render(); }
   if (el.name === 'proj') { proj = el.value === '모든 사업' ? '' : el.value; render(); }
   if (el.name === 'view') { el.checked ? hidden.delete(el.value) : hidden.add(el.value); render(); }
+  if (el.name === 'scope') { allEvents = el.value === 'all'; render(); }
   if (el.name === 'mode') { mode = el.value; render(); }
   if (e.target.dataset.status) store.update('tasks', e.target.dataset.status, { status: e.target.value });
 });
@@ -1367,10 +1386,11 @@ for (const [form, col] of [['#taskForm', 'tasks'], ['#eventForm', 'events'], ['#
     const id = col === 'tasks' ? editing : ed[col];
     if (col === 'events') {
       v.repeat = v.repeat || '';
+      v.people = picked('#peopleChips');
       if (v.end === '00:00') v.end = '24:00';
       if (v.end && (!v.start || v.end <= v.start)) return notice('시작 시간을 넣고, 끝 시간은 그보다 늦게 넣어 주세요.');
     }
-    if (col === 'classes' && v.end === '00:00') v.end = '24:00';
+    if (col === 'classes') { if (v.end === '00:00') v.end = '24:00'; if (!isAdmin) v.member = myName; }
     if (col === 'tasks') { v.owners = picked('#ownerChips'); if (!v.owners.length) return notice('담당자를 한 명 이상 골라 주세요.'); }
     if (col === 'classes' && (!v.member || v.end <= v.start)) return notice('사람을 고르고, 끝 시간을 시작보다 늦게 넣어 주세요.');
     if (col === 'events' && v.repeat && v.until && v.until < v.date) return notice('종료일을 시작 날짜 이후로 넣어 주세요.');
@@ -1404,7 +1424,7 @@ $('#meetForm').onsubmit = e => {
   if (v.end <= v.start) return notice('끝 시간을 시작보다 늦게 넣어 주세요.');
   if (v.start < slotRange[0] || v.end > slotRange[1]) return notice(`${slotRange[0]}~${slotRange[1]} 사이에서 골라 주세요.`);
   if (new Date(v.date + 'T00:00').getDay() !== slotDay) return notice('선택한 칸과 같은 요일의 날짜를 골라 주세요.');
-  store.add('events', { title: v.title.trim(), start: v.start, end: v.end, date: v.date, type: '회의' });
+  store.add('events', { title: v.title.trim(), start: v.start, end: v.end, date: v.date, type: '회의', people: view.length < data.members.length ? [...view] : [] });
   $('#meet').close();
   notice('캘린더에 등록했어요.');
 };
@@ -1482,6 +1502,60 @@ $('#stats').addEventListener('click', e => {
   row.classList.add('flash');
   setTimeout(() => row.classList.remove('flash'), 1600);
 });
+
+// ===== 이스터에그 =====
+let audio;
+const tone = (from, to, start, len, type = 'sine', vol = .12) => {
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    const t = audio.currentTime + start, o = audio.createOscillator(), g = audio.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + .03);
+    g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    o.connect(g).connect(audio.destination);
+    o.start(t); o.stop(t + len);
+  } catch {}
+};
+const sprite = (cls, text, style) => {
+  const el = document.createElement('span');
+  el.className = 'egg ' + cls; el.textContent = text; el.style.cssText = style;
+  el.setAttribute('aria-hidden', 'true');
+  document.body.append(el);
+  el.addEventListener('animationend', () => el.remove());
+};
+// 1) 로고 5번 연타: 독수리 비행
+let taps = 0, lastTap = 0;
+$('header .logos').addEventListener('click', () => {
+  const now = Date.now();
+  taps = now - lastTap < 800 ? taps + 1 : 1;
+  lastTap = now;
+  if (taps < 5) return;
+  taps = 0;
+  sprite('eagle', '🦅', '');
+  tone(2600, 1300, 0, .55, 'sawtooth', .07);
+  tone(2400, 1100, .65, .7, 'sawtooth', .06);
+});
+// 4) 새벽 1~5시: 홈에 한마디, 처음 화면을 누를 때 자장가
+const isNight = () => { const h = new Date().getHours(); return h >= 1 && h < 5; };
+const showNight = () => $('#nightNote').hidden = !isNight();
+showNight();
+setInterval(showNight, 60000);
+let sung = false;
+document.addEventListener('click', () => {
+  if (sung || !isNight() || $('main').hidden) return;
+  sung = true;
+  [[784, 0], [659, .45], [523, .9], [587, 1.35], [392, 1.8]].forEach(([f, at]) => tone(f, f, at, .8, 'sine', .08));
+});
+// 5) 채팅에 '야식': 음식 비
+$('#chatForm').addEventListener('submit', e => {
+  if (!myName || !e.target.elements.text.value.includes('야식')) return;
+  for (let i = 0; i < 28; i++) sprite('food', ['🍗', '🍕', '🍜', '🍔', '🌭'][i % 5], `left:${Math.random() * 92}vw;animation-delay:${Math.random() * 1.2}s`);
+  [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, f, i * .11, .16, 'triangle'));
+}, true);
 </script>
 </body>
 </html>
