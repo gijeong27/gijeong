@@ -527,6 +527,25 @@ nav button[aria-selected=true] svg,nav .more.on svg{background:#ffffff1f}
 nav .extra{background:#ffffff14}
 nav button.unread::after{background:#ff9d92}
 }
+/* 로그인 로고 */
+#gate .logos img.appIcon{width:112px;height:112px;padding:0;border:0;border-radius:26px}
+/* 상세 창: 입력칸은 필요할 때만 */
+#checkForm:not(.shown),#taskLinkForm:not(.shown){display:none}
+#detail .opener{display:block;width:100%;padding:10px;border:1px dashed var(--line);border-radius:var(--rs);background:none;color:var(--deep);font-weight:600}
+#detail .opener[hidden]{display:none}
+#firstLink{margin-top:14px}
+/* 상세 창: 상태·우선순위를 목록 배지와 같은 모양으로 */
+#dInfo select{-webkit-appearance:none;appearance:none;width:auto;min-height:32px;padding:4px 28px 4px 13px;border:0;border-radius:99px;font-size:13px;font-weight:600;color:#5b6478;background:#e7eaf0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235b6478' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center}
+#dInfo select:has(option[value="진행 중"]:checked),#dInfo select.s-ing{background-color:#e3ecfb;color:#1f4a8f}
+#dInfo select.s-check{background-color:#eee9f8;color:#5d4a8a}
+#dInfo select.s-help,#dInfo select.s-high{background-color:#fbf0d5;color:#80590c}
+#dInfo select.s-done{background-color:#e4f3e9;color:#276b41}
+.bulk{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}
+.bulk button{font-size:13px;color:var(--berry)}.bulk button[hidden]{display:none}
+#noticeForm{display:flex;flex-direction:column;gap:8px}#noticeForm textarea{min-height:90px;width:100%}
+#noticeList{margin-top:8px}#noticeList pre,#noticeBody p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+#noticeDialog article{margin-bottom:10px;padding:14px;border-radius:var(--r);background:var(--tint)}#noticeDialog small{display:block;margin-top:6px;font-size:12px;color:var(--sub)}
+#noticeDialog .actions .go{flex:1}
 </style>
 </head>
 <body>
@@ -594,6 +613,7 @@ nav button.unread::after{background:#ff9d92}
   <div id="timeEmpty" hidden><b>아직 등록한 시간표가 없어요</b><p>수업이나 알바 시간을 넣으면 모두 비는 시간을 찾아 드려요.</p><button type="button" class="go" id="emptyAdd">+ 내 시간표 넣기</button></div>
   <div class="week" id="week"></div>
   <h2>등록한 시간</h2><div id="classList" class="list"></div>
+  <div class="bulk"><button type="button" id="clearMine" hidden></button><button type="button" id="clearAll" hidden></button></div>
 </section>
 <section id="links" hidden>
   <div class="head"><div><h1 class="page">자료</h1><p>기획안, 예산안, 드라이브 링크를 모아 둬요.</p></div></div>
@@ -607,6 +627,11 @@ nav button.unread::after{background:#ff9d92}
 </section>
 <section id="people" hidden>
   <div class="head"><div><h1 class="page">사람</h1><p>함께하는 사람과 사업을 관리해요.</p></div></div>
+  <div id="noticeAdmin" hidden>
+    <h2>전체 공지 (관리자 전용)</h2>
+    <form id="noticeForm"><textarea name="text" placeholder="모든 사람에게 알릴 내용" maxlength="500" required aria-label="공지 내용"></textarea><button class="go">공지 보내기</button></form>
+    <div id="noticeList" class="list"></div>
+  </div>
   <h2>단체 채팅</h2>
   <div class="chat"><div id="chatLog" aria-live="polite"></div>
     <form id="chatForm"><input name="text" placeholder="메시지 보내기" maxlength="500" autocomplete="off" required aria-label="메시지"><button class="go">보내기</button></form></div>
@@ -632,6 +657,11 @@ nav button.unread::after{background:#ff9d92}
   <form id="eventForm"><label class="field full"><span>일정 이름</span><input name="title" required></label><label class="field "><span>날짜</span><input name="date" type="date" required></label><label class="field "><span>종류</span><select name="type"><option>회의</option><option>행사</option><option>시험</option></select></label><label class="field"><span>시작 (선택)</span><input name="start" type="time"></label><label class="field"><span>끝 (선택)</span><input name="end" type="time"></label><label class="full"><input name="repeat" type="checkbox"> 매주 반복</label><label class="field full"><span>반복 종료일 (선택)</span><input name="until" type="date"></label><div class="actions"><button type="button" id="delOne">이 날짜만 삭제</button><button type="button" id="delEvent">삭제</button><button class="go">저장</button></div></form>
   <button type="button" class="x" id="eventClose" aria-label="닫기">×</button>
 </dialog>
+<dialog id="noticeDialog">
+  <h2>📢 공지</h2>
+  <div id="noticeBody"></div>
+  <div class="actions"><button type="button" class="go" id="noticeOk">확인했어요</button></div>
+</dialog>
 <dialog id="ask">
   <p id="askText"></p>
   <input id="askInput" aria-labelledby="askText">
@@ -655,9 +685,11 @@ nav button.unread::after{background:#ff9d92}
   <h3>체크리스트 <small id="checkCount"></small></h3>
   <div class="bar" id="checkBar"><i></i></div>
   <div id="checkList"></div>
+  <button type="button" class="opener" data-opens="checkForm">+ 항목 추가</button>
   <form id="checkForm"><input name="text" class="wide" placeholder="할 일 쪼개기" required><button>추가</button></form>
   <h3>관련 링크</h3>
   <div id="taskLinks"></div>
+  <button type="button" class="opener" data-opens="taskLinkForm">+ 링크 추가</button>
   <form id="taskLinkForm"><input name="title" class="wide" placeholder="자료 이름" required><input name="url" type="url" class="wide" placeholder="https://..." required><button>첨부</button></form>
   <h3>댓글·진행 상황</h3>
   <div id="commentList"></div>
@@ -678,7 +710,7 @@ const ADMIN_EMAIL = "dmlrhdrlwjd@gmail.com";  // 관리자 Gmail (소문자)
 // ▲▲ 비워 두면 '연습 모드'(이 브라우저에만 저장)로 동작합니다 ▲▲
 
 const $ = s => document.querySelector(s);
-const data = { tasks: [], events: [], notes: [], members: [], classes: [], checks: [], comments: [], links: [], projects: [], chats: [] };
+const data = { tasks: [], events: [], notes: [], members: [], classes: [], checks: [], comments: [], links: [], projects: [], chats: [], notices: [] };
 const BASE = ['축제', '간식행사', '설문조사', '간담회', '홍보', '정기회의'];
 let slotRange = [], slotDay = 0, isAdmin = !firebaseConfig.apiKey, allowed = [];
 const COLORS = ['#b9d0ff','#ffd3a1','#b5e5c4','#e0c6f5','#ffc1cf','#aee3ea','#f2e394','#d9c6b4'];
@@ -731,7 +763,7 @@ if (!firebaseConfig.apiKey) {
 } else {
   document.body.classList.add('locked');
   document.body.append($('#toast'));
-  document.querySelectorAll('.logos img').forEach(i => $('#gate .logos').append(i.cloneNode()));
+  $('#gate .logos').innerHTML = `<img class="appIcon" src="${$('link[rel="apple-touch-icon"]').href}" alt="기획정책국 로고">`;
   const gate = locked => {
     document.body.classList.toggle('locked', locked);
     $(locked ? '#gate' : '.who').append($('#sidForm'), $('#login'), $('#status'));
@@ -850,7 +882,24 @@ function renderRsvp() {
     ${['참석', '불참'].map(v => group(v, names.filter(n => answers[n] === v))).join('')}${group('미응답', names.filter(n => !answers[n]))}`;
 }
 
+// 전체 공지: 아직 확인하지 않은 공지를 들어오자마자 보여 줌
+let noticeShown = 0;
+const noticeDate = at => new Date(at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+function renderNotices() {
+  const list = [...data.notices].sort((a, b) => b.at - a.at);
+  $('#noticeAdmin').hidden = !isAdmin;
+  $('#noticeList').innerHTML = list.map(n => `<div class="row"><span><pre>${esc(n.text)}</pre><small>${noticeDate(n.at)}</small></span><button data-del="notices:${esc(n.id)}">삭제</button></div>`).join('');
+  let seen = 0;
+  try { seen = +localStorage.getItem('noticeSeen') || 0; } catch {}
+  const fresh = list.filter(n => n.at > seen).slice(0, 3), box = $('#noticeDialog');
+  if ($('main').hidden || !fresh.length) { if (box.open) box.close(); return; }
+  noticeShown = fresh[0].at;
+  $('#noticeBody').innerHTML = fresh.map(n => `<article><p>${esc(n.text)}</p><small>${noticeDate(n.at)}</small></article>`).join('');
+  if (!box.open && !document.querySelector('dialog[open]')) box.showModal();
+}
+
 function render() {
+  renderNotices();
   renderChat();
   renderRsvp();
   document.querySelectorAll('.hideDone').forEach(i => i.checked = hideDone);
@@ -947,9 +996,12 @@ function render() {
   const next = data.events.filter(e => e.type === '행사').map(e => ({ ...e, date: nextDate(e, today) })).filter(e => e.date).sort((a, b) => a.date.localeCompare(b.date))[0];
   const left = next && Math.round((new Date(next.date) - new Date(today)) / 864e5);
   $('#dday').innerHTML = next ? `${esc(next.title)}<b>${left ? 'D-' + left : 'D-DAY'}</b>${esc(next.date)}` : '캘린더에 ‘행사’를 등록하면 D-day가 보여요.';
-  fill('#linkList', [...data.links].sort((a, b) => a.project.localeCompare(b.project)).map(l => `<div class="row"><span><b>${/^https?:\/\//i.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a>` : esc(l.title)}</b><small><i class="tag proj" style="--c:${projectColor(l.project)}">${esc(l.project)}</i></small></span><button data-link="${l.id}">수정</button><button data-del="links:${l.id}">삭제</button></div>`).join(''), '기획안, 예산안, 드라이브 폴더 링크를 모아 두세요.');
+  fill('#linkList', [...data.links].sort((a, b) => a.project.localeCompare(b.project)).map(l => `<div class="row"><span><b>${/^https?:\/\//i.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a>` : esc(l.title)}</b><small><i class="tag proj" style="--c:${projectColor(l.project)}">${esc(l.project)}</i></small></span><button data-link="${l.id}">수정</button><button data-del="links:${l.id}">삭제</button></div>`).join(''), '기획안, 예산안, 드라이브 폴더 링크를 모아 두세요.<br><button type="button" class="go" id="firstLink">+ 첫 자료 추가</button>');
   fill('#classList', data.classes.filter(c => view.includes(c.member)).sort((a, b) => (a.member + '월화수목금'.indexOf(a.day) + a.start).localeCompare(b.member + '월화수목금'.indexOf(b.day) + b.start))
     .map(c => `<div class="row"><span><b>${esc(c.member)}</b> ${esc(c.day)} ${esc(c.start)}~${esc(c.end)}<br>${esc(c.title)}</span><button data-cls="${c.id}">수정</button><button data-del="classes:${c.id}">삭제</button></div>`).join(''), '등록된 시간이 없어요. 9시부터 24시 사이로 넣어 주세요.');
+  const myCount = data.classes.filter(c => me && c.member === me).length;
+  $('#clearMine').hidden = !myCount; $('#clearMine').textContent = `내 시간표 전체 삭제 (${myCount}개)`;
+  $('#clearAll').hidden = !isAdmin || !data.classes.length; $('#clearAll').textContent = `모두의 시간표 삭제 (${data.classes.length}개)`;
   fill('#memberList', data.members.map(m => `<div class="row"><span><b>${esc(m.name)}</b></span>${isAdmin ? `<button data-del="members:${m.id}">삭제</button>` : ''}</div>`).join(''), '함께할 사람을 추가해 주세요.');
   $('#memberForm').hidden = !isAdmin || !!firebaseConfig.apiKey;
   $('#access').hidden = !(isAdmin && firebaseConfig.apiKey);
@@ -964,6 +1016,8 @@ function render() {
       <dt>마감일</dt><dd>${esc(t.due)} <i class="tag ${gap < 0 && t.status !== '완료' ? 'over' : ''}">${dday}</i></dd>
       <dt>상태</dt><dd><select data-status="${t.id}" aria-label="상태">${STATUS.map(x => `<option ${x === t.status ? 'selected' : ''}>${x}</option>`).join('')}</select></dd>
       <dt>우선순위</dt><dd><select data-prio="${t.id}" aria-label="우선순위">${['높음', '보통', '낮음'].map(x => `<option ${x === (t.priority || '보통') ? 'selected' : ''}>${x}</option>`).join('')}</select></dd></dl>`;
+    const tone = { '진행 중': 's-ing', '검토 요청': 's-check', '도움 필요': 's-help', '완료': 's-done', '높음': 's-high' };
+    document.querySelectorAll('#dInfo select').forEach(x => { x.className = tone[x.value] || ''; });
   } else $('#dInfo').innerHTML = '';
   const desc = $('#dDesc');
   if (desc !== document.activeElement || desc.dataset.task !== current) { desc.value = t?.desc || ''; desc.dataset.task = current || ''; }
@@ -1027,6 +1081,13 @@ for (const sel of Object.values(SHEETS)) {
   $(sel).addEventListener('reset', () => $(sel).classList.remove('sheet'));
 }
 $('#newNote').onclick = () => { $('#noteForm').classList.add('sheet'); $('#noteForm').elements.title.focus(); };
+const clearClasses = async (text, match) => {
+  const ids = data.classes.filter(match).map(c => c.id);
+  if (!ids.length || !await ask(`${text} ${ids.length}개를 삭제할까요? 되돌릴 수 없어요.`)) return;
+  for (const id of ids) store.remove('classes', id);
+};
+$('#clearMine').onclick = () => { const name = myName; clearClasses(`${name}님의 시간표`, c => c.member === name); };
+$('#clearAll').onclick = () => clearClasses('모든 사람의 시간표', () => true);
 $('#emptyAdd').onclick = () => $('#newClass').click();
 const currentTab = () => document.querySelector('nav button[aria-selected="true"]').dataset.tab;
 $('#fab').onclick = () => {
@@ -1142,6 +1203,7 @@ function openDetail(id) {
   current = id;
   for (const f of ['#checkForm', '#commentForm', '#taskLinkForm']) $(f).reset();
   render();
+  document.querySelectorAll('#detail .opener').forEach(b => { b.hidden = false; $('#' + b.dataset.opens).classList.remove('shown'); });
   $('#detail').showModal();
 }
 function editInline(col, form, id, keys) {
@@ -1260,6 +1322,11 @@ function saveDesc() {
   if (t && (t.desc || '') !== el.value) store.update('tasks', t.id, { desc: el.value });
 }
 $('#detail').addEventListener('close', saveDesc);
+document.querySelectorAll('#detail .opener').forEach(b => b.onclick = () => { const f = $('#' + b.dataset.opens); f.classList.add('shown'); b.hidden = true; f.querySelector('input').focus(); });
+$('#linkList').addEventListener('click', e => {
+  if (!e.target.closest('#firstLink')) return;
+  if (phone.matches) $('#fab').click(); else $('#linkForm').elements.title.focus();
+});
 $('#taskLinkForm').onsubmit = e => {
   e.preventDefault();
   const t = data.tasks.find(x => x.id === current);
@@ -1328,6 +1395,21 @@ $('#allowForm').onsubmit = e => {
   if (!data.members.some(m => m.name === name)) store.add('members', { name });
   e.target.reset();
 };
+$('#noticeForm').onsubmit = e => {
+  e.preventDefault();
+  const text = e.target.elements.text.value.trim();
+  if (!isAdmin || !text) return;
+  const at = Date.now();
+  try { localStorage.setItem('noticeSeen', at); } catch {}
+  store.add('notices', { text, at });
+  e.target.reset();
+  toast('공지를 보냈어요.');
+};
+$('#noticeOk').onclick = () => $('#noticeDialog').close();
+$('#noticeDialog').addEventListener('close', () => {
+  if ($('main').hidden) return;
+  try { localStorage.setItem('noticeSeen', noticeShown); } catch {}
+});
 $('#chatForm').onsubmit = e => {
   e.preventDefault();
   const input = e.target.elements.text, text = input.value.trim();
