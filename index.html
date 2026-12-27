@@ -798,6 +798,49 @@ h2{font-size:18px;margin:38px 0 14px}.shop{padding:20px}.shop small{font-size:12
 .shop:hover,.ev:hover,.list .row:hover{transform:translateY(-2px);box-shadow:0 8px 20px #16294a1a}
 }
 @media(prefers-reduced-motion:reduce){.shop:hover,.ev:hover,.list .row:hover{transform:none}}
+
+/* ===== 다듬기: 제목줄 · PC 홈 문구 · 상태 배지 · 작은 글자 ===== */
+.secHead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin:32px 0 12px}
+.secHead h2,#mine .secHead h2{margin:0}
+.secHead p,#mine .secHead p,#tasks .secHead p{margin:0;font-size:13px;color:var(--sub)}
+.key,.ev small,.ev>b small,.msg small,.msg small button,#eventList .evm em small,.list .row .evm em small,.axis span,.pick,.cls{font-size:12px}
+@media(min-width:761px){
+#mine #hello,#mine #summary,#mine #todayText{display:none}
+#mine #mHead{display:block}
+#mHead small{display:block;font-size:13px;color:#c8d6f2}
+#mHead h1{margin:4px 0 0;font-size:26px;line-height:1.4;letter-spacing:-.03em;color:#fff}
+#mHead em{font-style:normal;color:#f1d28a}
+#mHead p{margin:4px 0 0;font-size:14px;font-weight:600;color:#ffb9b0}
+.row.task[data-s] select,#dInfo select{cursor:pointer}
+.row.task[data-s] select{-webkit-appearance:none;appearance:none;justify-self:start;width:auto;min-height:30px;padding:3px 28px 3px 13px;border:0;border-radius:99px;font-size:13px;font-weight:600;color:#5b6478;background:#e7eaf0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235b6478' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center}
+.row.task[data-s="진행 중"] select{background-color:#e3ecfb;color:#1f4a8f}
+.row.task[data-s="검토 요청"] select{background-color:#eee9f8;color:#5d4a8a}
+.row.task[data-s="도움 필요"] select{background-color:#fbf0d5;color:#80590c}
+.row.task[data-s="완료"] select{background-color:#e4f3e9;color:#276b41}
+html.dark .row.task[data-s] select{background-color:var(--soft);color:var(--ink)}
+html.dark .row.task[data-s="진행 중"] select{background-color:#223456;color:#b7d0ff}
+html.dark .row.task[data-s="검토 요청"] select{background-color:#302a47;color:#d3c6f5}
+html.dark .row.task[data-s="도움 필요"] select{background-color:#3b3119;color:#f1d28a}
+html.dark .row.task[data-s="완료"] select{background-color:#1f3529;color:#a8dcbb}
+}
+@media(max-width:760px){
+.secHead,#mine .secHead{margin:24px 2px 10px;justify-content:flex-start}
+#stats div,#mine #stats div,nav button,#mine #strip button,.cls,button.cls{font-size:12px}
+#fab,body:has(#mine:not([hidden])) #fab{width:48px;height:48px}
+#fab::after{font-size:26px;line-height:48px}
+}
+/* ===== 다크 모드 보완 ===== */
+html.dark .table .row.task[data-s="진행 중"] select,html.dark #dInfo select.s-ing{background-color:#223456;color:#b7d0ff}
+html.dark .table .row.task[data-s="검토 요청"] select,html.dark #dInfo select.s-check{background-color:#302a47;color:#d3c6f5}
+html.dark .table .row.task[data-s="도움 필요"] select,html.dark #dInfo select.s-help{background-color:#3b3119;color:#f1d28a}
+html.dark .table .row.task[data-s="완료"] select,html.dark #dInfo select.s-done{background-color:#1f3529;color:#a8dcbb}
+html.dark #dInfo select.s-high{background-color:#3b3119;color:#f1d28a}
+@media(max-width:760px){html.dark .cal i.proj{background:var(--c)!important}html.dark .tag.proj{background:none!important;color:var(--sub)!important}}
+@media(min-width:761px){html.dark .shop{border-top:5px solid var(--c)}}
+.egg.bit{top:-20px;width:9px;height:14px;border-radius:2px}
+#profileList .profileBtn{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;background:none;padding:0;text-align:left;color:inherit}
+#profileList .row{display:block}#profileList .row>button{display:flex}#profileList small{color:var(--sub)}
+@media(max-width:760px){#profileList .row::after{content:"›"}}
 </style>
 </head>
 <body class="loading">
@@ -834,12 +877,12 @@ h2{font-size:18px;margin:38px 0 14px}.shop{padding:20px}.shop small{font-size:12
 
 
 
-<section id="mine"><div class="top"><div><div class="mo" id="mHead"></div><small id="todayText"></small><h1 class="page" id="hello"></h1><p id="summary"></p></div><div id="dday"></div><div id="strip" aria-label="이번 주 일정"></div><div class="key"><span><i></i>회의</span><span><i class="행사"></i>행사</span><span><i class="마감"></i>내 마감·시험</span></div></div><div id="stats"></div><button type="button" id="homeNotice" hidden></button><div id="bdayCards"></div><p id="nightNote" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg> 아직 안 자요? 할 일은 내일의 내가 할게요</p><div class="cols"><div class="mainCol"><h2>지연·마감 임박 (3일 이내)</h2><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="urgent" class="table"></div><h2>내가 맡은 다른 일</h2><p><label><input type="checkbox" class="hideDone"> 완료한 일 숨기기</label></p><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="myList" class="table"></div><div id="helpBox" hidden><h2>도움이 필요한 팀원</h2><div id="helpList" class="table"></div></div></div><aside><h2>다가오는 일정</h2><div id="upcoming"></div></aside></div></section>
+<section id="mine"><div class="top"><div><div class="mo" id="mHead"></div><small id="todayText"></small><h1 class="page" id="hello"></h1><p id="summary"></p></div><div id="dday"></div><div id="strip" aria-label="이번 주 일정"></div><div class="key"><span><i></i>회의</span><span><i class="행사"></i>행사</span><span><i class="마감"></i>내 마감·시험</span></div></div><div id="stats"></div><button type="button" id="homeNotice" hidden></button><div id="bdayCards"></div><p id="nightNote" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg> 아직 안 자요? 할 일은 내일의 내가 할게요</p><div class="cols"><div class="mainCol"><h2>지연·마감 임박 (3일 이내)</h2><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="urgent" class="table"></div><div class="secHead"><h2>내가 맡은 다른 일</h2><p><label><input type="checkbox" class="hideDone"> 완료한 일 숨기기</label></p></div><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="myList" class="table"></div><div id="helpBox" hidden><h2>도움이 필요한 팀원</h2><div id="helpList" class="table"></div></div></div><aside><h2>다가오는 일정</h2><div id="upcoming"></div></aside></div></section>
 
 <section id="tasks" hidden>
   <div class="head"><div><h1 class="page">전체 할 일</h1><p>사업별 진행률과 모든 할 일을 한눈에 봐요.</p></div><button type="button" class="go" id="newTask">+ 할 일 추가</button></div>
   <h2>사업별 진행률</h2><div id="progress" class="cups"></div>
-  <h2>할 일 목록</h2><p><label><input type="checkbox" class="hideDone"> 완료한 일 숨기기</label></p><div class="mo filters"><select id="whoSel" aria-label="담당"></select><select id="projSel" aria-label="사업"></select></div><div class="chips" id="whoFilter"></div><div class="chips" id="projFilter"></div><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="allList" class="table"></div>
+  <div class="secHead"><h2>할 일 목록</h2><p><label><input type="checkbox" class="hideDone"> 완료한 일 숨기기</label></p></div><div class="mo filters"><select id="whoSel" aria-label="담당"></select><select id="projSel" aria-label="사업"></select></div><div class="chips" id="whoFilter"></div><div class="chips" id="projFilter"></div><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="allList" class="table"></div>
 </section>
 
 <section id="cal" hidden>
@@ -890,6 +933,7 @@ h2{font-size:18px;margin:38px 0 14px}.shop{padding:20px}.shop small{font-size:12
     <form id="noticeForm"><textarea name="text" placeholder="모든 사람에게 알릴 내용" maxlength="500" required aria-label="공지 내용"></textarea><button class="go">공지 보내기</button></form>
     <div id="noticeList" class="list"></div>
   </div>
+  <div id="profileAdmin" hidden><h2>회원 정보 (관리자 전용)</h2><div id="profileList" class="list"></div></div>
   <div id="bdayAdmin" hidden>
     <h2>생일 등록 (관리자 전용)</h2>
     <form id="bdayForm"><select name="name" class="wide" required aria-label="이름"></select><input name="month" type="number" min="1" max="12" placeholder="월" required aria-label="월"><input name="day" type="number" min="1" max="31" placeholder="일" required aria-label="일"><button class="go">생일 저장</button></form>
@@ -966,6 +1010,7 @@ h2{font-size:18px;margin:38px 0 14px}.shop{padding:20px}.shop small{font-size:12
   <button type="button" class="x" id="close" aria-label="닫기">×</button>
 </dialog>
 
+<dialog id="profileDialog"><button type="button" class="x" aria-label="닫기">×</button><h2 id="profileName"></h2><form id="profileForm"><label class="field"><span>학번</span><input name="sid" inputmode="numeric" maxlength="12" autocomplete="off"></label><label class="field"><span>연락처</span><input name="phone" type="tel" maxlength="20" autocomplete="off"></label><label class="field"><span>학년</span><input name="grade" maxlength="10" autocomplete="off"></label><label class="field"><span>맡은 역할</span><input name="role" maxlength="40" autocomplete="off"></label><label class="field"><span>좋아하는 것</span><input name="like" maxlength="100" autocomplete="off"></label><label class="field"><span>MBTI</span><input name="mbti" maxlength="4" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"></label><label class="field full"><span>메모</span><textarea name="memo" maxlength="500"></textarea></label><div class="actions"><button type="button" id="profileDrop">정보 삭제</button><button class="go">저장</button></div></form></dialog>
 <script type="module">
 // ▼▼ Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)의 값을 붙여넣으세요 ▼▼
 const firebaseConfig = {
@@ -984,7 +1029,7 @@ const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path 
 document.documentElement.style.setProperty('--yonsei', `url("${$('header .logos img').src}")`);
 const data = { tasks: [], events: [], notes: [], members: [], classes: [], checks: [], comments: [], links: [], projects: [], chats: [], notices: [], noticeReads: [], birthdays: [], wishes: [] };
 const BASE = ['축제', '간식행사', '설문조사', '간담회', '홍보', '정기회의'];
-let slotRange = [], slotDay = 0, isAdmin = !firebaseConfig.apiKey, allowed = [], pinned = new Set();
+let slotRange = [], slotDay = 0, isAdmin = !firebaseConfig.apiKey, allowed = [], pinned = new Set(), profiles = [];
 const COLORS = ['#b9d0ff','#ffd3a1','#b5e5c4','#e0c6f5','#ffc1cf','#aee3ea','#f2e394','#d9c6b4'];
 const owners = t => t.owners || (t.owner ? [t.owner] : []);
 let myName = '', who = '', proj = '', current = null, view = [], mode = 'free';
@@ -1042,7 +1087,11 @@ if (!firebaseConfig.apiKey) {
   document.body.classList.remove('loading');
   try { Object.assign(data, JSON.parse(localStorage.getItem('planning') || '{}')); } catch {}
   const keep = () => { try { localStorage.setItem('planning', JSON.stringify(data)); } catch (e) { fail(e); } render(); };
+  try { profiles = JSON.parse(localStorage.getItem('profiles') || '[]'); } catch {}
+  const keepProfiles = list => { profiles = list; try { localStorage.setItem('profiles', JSON.stringify(list)); } catch (e) { fail(e); } render(); };
   store = {
+    saveProfile: async (id, v) => keepProfiles([...profiles.filter(x => x.id !== id), { ...v, id }]),
+    dropProfile: async id => keepProfiles(profiles.filter(x => x.id !== id)),
     add: (c, v) => { data[c].push({ ...v, id: crypto.randomUUID() }); keep(); },
     update: (c, id, v) => { Object.assign(data[c].find(x => x.id === id) || {}, v); keep(); },
     remove: (c, id) => { data[c] = data[c].filter(x => x.id !== id); keep(); },
@@ -1066,6 +1115,8 @@ if (!firebaseConfig.apiKey) {
   const app = initializeApp(firebaseConfig);
   const auth = A.getAuth(app), db = F.getFirestore(app);
   store = {
+    saveProfile: (id, v) => F.setDoc(F.doc(db, 'profiles', id), v),
+    dropProfile: id => F.deleteDoc(F.doc(db, 'profiles', id)),
     add: (c, v) => F.addDoc(F.collection(db, c), v).catch(fail),
     update: (c, id, v) => F.updateDoc(F.doc(db, c, id), v).catch(fail),
     remove: (c, id) => F.deleteDoc(F.doc(db, c, id)).catch(fail),
@@ -1119,6 +1170,9 @@ if (!firebaseConfig.apiKey) {
     for (const c in data) data[c] = [];
     isAdmin = !!user && user.email === ADMIN_EMAIL;
     allowed = [];
+    profiles = [];
+    $('#profileDialog').close();
+    $('#profileForm').reset();
     fixedName = '';
     mySid = sid;
     myPin = pin;
@@ -1134,6 +1188,7 @@ if (!firebaseConfig.apiKey) {
         data[c] = snap.docs.map(d => ({ ...d.data(), id: d.id }));
         render();
       }, fail));
+      if (isAdmin) stops.push(F.onSnapshot(F.collection(db, 'profiles'), snap => { profiles = snap.docs.map(d => ({ ...d.data(), id: d.id })); render(); }, fail));
       if (isAdmin) stops.push(F.onSnapshot(F.collection(db, 'pins'), snap => { pinned = new Set(snap.docs.map(d => d.id)); render(); }, fail));
       if (isAdmin) stops.push(F.onSnapshot(F.collection(db, 'allowed'), snap => { allowed = snap.docs.map(d => ({ id: d.id, name: d.data().name || '' })); render(); }, fail));
       if (sid) stops.push(F.onSnapshot(F.doc(db, 'allowed', sid), snap => {
@@ -1145,6 +1200,44 @@ if (!firebaseConfig.apiKey) {
     render();
   });
 }
+
+// 회원 정보 (관리자 전용)
+let profileId = null;
+function renderProfiles() {
+  $('#profileAdmin').hidden = !isAdmin;
+  const gone = profiles.filter(p => !data.members.some(m => m.id === p.id)).map(p => ({ id: p.id, name: p.name + ' (삭제된 사람)' }));
+  $('#profileList').innerHTML = !isAdmin ? '' : [...data.members, ...gone].map(m => {
+    const p = profiles.find(x => x.id === m.id);
+    return `<div class="row"><button type="button" class="profileBtn" data-profile="${esc(m.id)}"><b>${esc(m.name)}</b><small>${p ? esc(p.role || '입력됨') : '아직 없음'}</small></button></div>`;
+  }).join('') || '<div class="empty">함께하는 사람을 먼저 추가해 주세요.</div>';
+}
+$('#profileList').addEventListener('click', e => {
+  const b = e.target.closest('[data-profile]');
+  if (!b || !isAdmin) return;
+  profileId = b.dataset.profile;
+  const p = profiles.find(x => x.id === profileId), f = $('#profileForm');
+  f.reset();
+  for (const el of f.querySelectorAll('[name]')) el.value = p?.[el.name] || '';
+  $('#profileName').textContent = data.members.find(m => m.id === profileId)?.name || p?.name || '';
+  $('#profileDrop').hidden = !p;
+  $('#profileDialog').showModal();
+});
+$('#profileDialog .x').onclick = () => $('#profileDialog').close();
+const profileDone = async (job, message) => {
+  try { await job; $('#profileDialog').close(); toast(message); }
+  catch (e) { console.error(e); toast('저장하지 못했어요. 권한과 인터넷 연결을 확인해 주세요.', true); }
+};
+$('#profileForm').onsubmit = e => {
+  e.preventDefault();
+  if (!isAdmin) return;
+  const v = Object.fromEntries(new FormData(e.target));
+  profileDone(store.saveProfile(profileId, { ...v, mbti: v.mbti.trim().toUpperCase(), name: $('#profileName').textContent }), '저장했어요.');
+};
+$('#profileDrop').onclick = () => {
+  if ($('#profileDrop').dataset.sure !== profileId) { $('#profileDrop').dataset.sure = profileId; $('#profileDrop').textContent = '한 번 더 누르면 삭제'; return; }
+  profileDone(store.dropProfile(profileId), '삭제했어요.');
+};
+$('#profileDialog').addEventListener('close', () => { delete $('#profileDrop').dataset.sure; $('#profileDrop').textContent = '정보 삭제'; });
 
 const PALETTE = ['#3b6fd4', '#d9822b', '#2f9e77', '#8b5cc7', '#c94f7c', '#2a93a8', '#a07a1c', '#5b7083'];
 const projectColor = name => {
@@ -1397,7 +1490,7 @@ function paint() {
   $('#summary').textContent = me ? `${me}님` : memberLogin ? '관리자에게 이름 등록을 요청해 주세요.' : '‘내 이름’을 골라 주세요.';
   {
     const urgent = my.filter(t => t.status !== '완료' && t.due <= soon).length, late = my.filter(t => t.status !== '완료' && t.due < today).length;
-    const title = !me ? (memberLogin ? '이름 등록이<br>필요해요' : '내 이름을<br>골라 주세요') : urgent ? `3일 안에 챙길 일이<br><em>${urgent}개</em> 있어요` : '지금은<br>급한 일이 없어요';
+    const title = !me ? (memberLogin ? '이름 등록이 <br>필요해요' : '내 이름을 <br>골라 주세요') : urgent ? `3일 안에 챙길 일이 <br><em>${urgent}개</em> 있어요` : '지금은 <br>급한 일이 없어요';
     $('#mHead').innerHTML = `<small>${esc(new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }))}${me ? ` · ${esc(me)}님` : ''}${mySid ? '<button type="button" class="pinMini">PIN 변경</button>' : ''}</small><h1>${title}</h1>${late ? `<p>마감이 지난 일 ${late}개가 있어요</p>` : ''}`;
   }
   const coming = myEvents.map(e => ({ ...e, date: nextDate(e, today) })).filter(e => e.date).sort(byTime).slice(0, 8);
@@ -1427,6 +1520,7 @@ function paint() {
   fill('#memberList', data.members.map(m => `<div class="row">${m.name === myName ? `<span><b>${esc(m.name)}</b>${busyTag(m.name)}</span>` : `<button type="button" class="who-btn" data-who="${esc(m.name)}" aria-expanded="${treatTo === m.name}">${esc(m.name)}${busyTag(m.name)}</button>`}${isAdmin ? `<button data-del="members:${m.id}">삭제</button>` : ''}</div>${treatTo === m.name && m.name !== myName ? `<div class="treatPick"><button type="button" data-treat="밥">${ico('rice')} 밥 사주세요</button><button type="button" data-treat="커피">${ico('cup')} 커피 사주세요</button></div>` : ''}`).join(''), '함께할 사람을 추가해 주세요.');
   $('#memberForm').hidden = !isAdmin || !!firebaseConfig.apiKey;
   $('#access').hidden = !(isAdmin && firebaseConfig.apiKey);
+  renderProfiles();
   fill('#allowList', allowed.map(m => `<div class="row"><span><b>${esc(m.name || '이름 없음 (다시 등록해 주세요)')}</b> ${esc(m.id)}${pinned.has(m.id) ? '' : ' · PIN 미설정 (다시 등록해 주세요)'}</span><button data-deny="${esc(m.id)}">허용 해제</button></div>`).join(''), '아직 허용한 사람이 없어요.');
   const t = data.tasks.find(x => x.id === current);
   $('#dTitle').textContent = t ? t.title : '삭제된 할 일';
@@ -2030,6 +2124,34 @@ $('header .logos').addEventListener('click', () => {
   sprite('eagle', '<svg viewBox="0 0 64 40" width="1.6em" height="1em"><path fill="#213a61" d="M32 14C24 4 12 2 1 6c8 2 10 5 12 8 5-1 9 1 12 5l-3 12 10-6 10 6-3-12c3-4 7-6 12-5 2-3 4-6 12-8-11-4-23-2-31 8z"/><circle cx="32" cy="14" r="5" fill="#fff" stroke="#213a61" stroke-width="2"/><path fill="#c99a3b" d="M30 16h4l-2 4z"/></svg>', '');
   tone(2600, 1300, 0, .55, 'sawtooth', .07);
   tone(2400, 1100, .65, .7, 'sawtooth', .06);
+});
+// 새 이스터에그
+const confetti = () => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 60; i++) sprite('food bit', '', `left:${Math.random() * 96}vw;background:${['#002d72', '#5b86d6', '#f1d28a', '#ffffff'][i % 4]};border:1px solid #002d7233;animation-delay:${Math.random()}s`);
+};
+// 6) 내 할 일을 모두 끝내면 색종이
+document.addEventListener('change', e => {
+  const id = e.target.dataset.status;
+  if (!id || e.target.value !== '완료' || !myName) return;
+  const mine = data.tasks.filter(t => owners(t).includes(myName));
+  if (!mine.some(t => t.id === id) || mine.some(t => t.id !== id && t.status !== '완료')) return;
+  confetti();
+  toast('할 일 끝! 오늘은 발 뻗고 자요.');
+}, true);
+// 7) 채팅에 '아카라카': 파란 색종이와 응원
+$('#chatForm').addEventListener('submit', e => {
+  if (!myName || !e.target.elements.text.value.includes('아카라카')) return;
+  confetti();
+  [392, 392, 523, 659].forEach((f, i) => tone(f, f, i * .18, .2, 'square', .05));
+}, true);
+// 8) 화면 모드를 빠르게 6번 바꾸면
+let flips = 0, lastFlip = 0;
+$('#themeBtn').addEventListener('click', () => {
+  const now = Date.now();
+  flips = now - lastFlip < 900 ? flips + 1 : 1;
+  lastFlip = now;
+  if (flips === 6) { flips = 0; toast('형광등 고장 신고가 접수될 뻔했어요.'); }
 });
 // 4) 새벽 1~5시: 홈에 한마디, 처음 화면을 누를 때 자장가
 const isNight = () => { const h = new Date().getHours(); return h >= 1 && h < 5; };
