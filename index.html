@@ -576,6 +576,12 @@ header .logos{cursor:pointer;user-select:none;-webkit-user-select:none;touch-act
 #chatLog .acts button[aria-pressed="true"]{background:#dbe7ff;border-color:#5b7fc4;font-weight:700}
 #chatLog .result{margin-top:4px;font-size:13px;font-weight:700;color:#6b4418}
 #memberList .busy{margin-left:8px;font-size:12px;font-weight:400;color:#2f7d5c}#memberList .busy.on{color:#b05a2a}
+.bday{margin:12px 0;padding:16px;border-radius:16px;background:#fff0f3;border:1px solid #f3c4cf;color:#5a2b38}
+.bday h2{margin:0 0 8px!important}.bday p{margin:4px 0;font-size:14px;overflow-wrap:anywhere}
+.bday p button{width:auto;margin-left:6px;padding:0 6px;font-size:12px;border:0;background:none;text-decoration:underline;color:#8a5563}
+.bday form{display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px;margin:8px 0 0;padding:0;border:0;background:none}
+.bday form input{flex:1;min-width:0}.bday form button{flex:none;width:auto}
+#bdayList .row{flex-wrap:nowrap;align-items:center}#bdayList .row span{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -607,7 +613,7 @@ header .logos{cursor:pointer;user-select:none;-webkit-user-select:none;touch-act
 
 
 
-<section id="mine"><div class="top"><div><div class="mo" id="mHead"></div><small id="todayText"></small><h1 class="page" id="hello"></h1><p id="summary"></p></div><div id="dday"></div><div id="strip" aria-label="이번 주 일정"></div><div class="key"><span><i></i>회의</span><span><i class="행사"></i>행사</span><span><i class="마감"></i>내 마감·시험</span></div></div><div id="stats"></div><button type="button" id="homeNotice" hidden></button><p><button type="button" id="pinBtn" hidden>🔒 내 PIN 번호 변경</button></p><p id="nightNote" hidden>🌙 아직 안 자요? 할 일은 내일의 내가 할게요</p><div class="cols"><div class="mainCol"><h2>지연·마감 임박 (3일 이내)</h2><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="urgent" class="table"></div><h2>내가 맡은 다른 일</h2><p><label><input type="checkbox" class="hideDone"> 완료한 일 숨기기</label></p><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="myList" class="table"></div><div id="helpBox" hidden><h2>도움이 필요한 팀원</h2><div id="helpList" class="table"></div></div></div><aside><h2>다가오는 일정</h2><div id="upcoming"></div></aside></div></section>
+<section id="mine"><div class="top"><div><div class="mo" id="mHead"></div><small id="todayText"></small><h1 class="page" id="hello"></h1><p id="summary"></p></div><div id="dday"></div><div id="strip" aria-label="이번 주 일정"></div><div class="key"><span><i></i>회의</span><span><i class="행사"></i>행사</span><span><i class="마감"></i>내 마감·시험</span></div></div><div id="stats"></div><button type="button" id="homeNotice" hidden></button><div id="bdayCards"></div><p><button type="button" id="pinBtn" hidden>🔒 내 PIN 번호 변경</button></p><p id="nightNote" hidden>🌙 아직 안 자요? 할 일은 내일의 내가 할게요</p><div class="cols"><div class="mainCol"><h2>지연·마감 임박 (3일 이내)</h2><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="urgent" class="table"></div><h2>내가 맡은 다른 일</h2><p><label><input type="checkbox" class="hideDone"> 완료한 일 숨기기</label></p><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="myList" class="table"></div><div id="helpBox" hidden><h2>도움이 필요한 팀원</h2><div id="helpList" class="table"></div></div></div><aside><h2>다가오는 일정</h2><div id="upcoming"></div></aside></div></section>
 
 <section id="tasks" hidden>
   <div class="head"><div><h1 class="page">전체 할 일</h1><p>사업별 진행률과 모든 할 일을 한눈에 봐요.</p></div><button type="button" class="go" id="newTask">+ 할 일 추가</button></div>
@@ -662,6 +668,11 @@ header .logos{cursor:pointer;user-select:none;-webkit-user-select:none;touch-act
     <h2>전체 공지 (관리자 전용)</h2>
     <form id="noticeForm"><textarea name="text" placeholder="모든 사람에게 알릴 내용" maxlength="500" required aria-label="공지 내용"></textarea><button class="go">공지 보내기</button></form>
     <div id="noticeList" class="list"></div>
+  </div>
+  <div id="bdayAdmin" hidden>
+    <h2>생일 등록 (관리자 전용)</h2>
+    <form id="bdayForm"><select name="name" class="wide" required aria-label="이름"></select><input name="month" type="number" min="1" max="12" placeholder="월" required aria-label="월"><input name="day" type="number" min="1" max="31" placeholder="일" required aria-label="일"><button class="go">생일 저장</button></form>
+    <div id="bdayList" class="list"></div>
   </div>
   <details id="chatBox"><summary>💬 단체 채팅</summary>
   <div class="chat"><div id="pinBar" hidden></div><div id="chatLog" aria-live="polite"></div>
@@ -746,7 +757,7 @@ const ADMIN_EMAIL = "dmlrhdrlwjd@gmail.com";  // 관리자 Gmail (소문자)
 // ▲▲ 비워 두면 '연습 모드'(이 브라우저에만 저장)로 동작합니다 ▲▲
 
 const $ = s => document.querySelector(s);
-const data = { tasks: [], events: [], notes: [], members: [], classes: [], checks: [], comments: [], links: [], projects: [], chats: [], notices: [], noticeReads: [] };
+const data = { tasks: [], events: [], notes: [], members: [], classes: [], checks: [], comments: [], links: [], projects: [], chats: [], notices: [], noticeReads: [], birthdays: [], wishes: [] };
 const BASE = ['축제', '간식행사', '설문조사', '간담회', '홍보', '정기회의'];
 let slotRange = [], slotDay = 0, isAdmin = !firebaseConfig.apiKey, allowed = [], pinned = new Set();
 const COLORS = ['#b9d0ff','#ffd3a1','#b5e5c4','#e0c6f5','#ffc1cf','#aee3ea','#f2e394','#d9c6b4'];
@@ -920,6 +931,27 @@ function taskRow(t) {
 }
 const fill = (sel, html, empty) => $(sel).innerHTML = html || `<div class="empty">${empty}</div>`;
 
+// 오늘 생일인 사람 (평년의 2/29 생일은 2/28에 표시)
+function renderBirthdays() {
+  const now = new Date(), year = now.getFullYear(), md = ymd(now).slice(5);
+  const leap = new Date(year, 1, 29).getMonth() === 1;
+  const today = data.birthdays.filter(b => b.date === md || (!leap && md === '02-28' && b.date === '02-29'));
+  const box = $('#bdayCards'), key = today.map(b => b.name).join('|') + '/' + myName;
+  if (box.dataset.key !== key) {
+    box.dataset.key = key;
+    box.innerHTML = today.map(b => `<div class="bday" data-to="${esc(b.name)}"><h2>🎂 ${b.name === myName ? `${esc(b.name)}님, 생일 축하해요!` : `오늘은 ${esc(b.name)}님 생일이에요`}</h2><div class="wishes"></div>${b.name === myName ? '' : '<form><input name="text" maxlength="100" placeholder="축하 한마디" autocomplete="off" required aria-label="축하 한마디"><button class="go">남기기</button></form>'}</div>`).join('');
+  }
+  box.querySelectorAll('.bday').forEach(card => {
+    const list = data.wishes.filter(w => w.to === card.dataset.to && w.year === year).sort((a, b) => a.at - b.at);
+    card.querySelector('.wishes').innerHTML = list.map(w => `<p><b>${esc(w.who)}</b> ${esc(w.text)}${isAdmin || w.who === myName ? `<button type="button" data-del="wishes:${w.id}">삭제</button>` : ''}</p>`).join('') || '<p>아직 남긴 말이 없어요.</p>';
+  });
+  $('#bdayAdmin').hidden = !isAdmin;
+  if (!isAdmin) return;
+  const select = $('#bdayForm').elements.name, chosen = select.value;
+  select.innerHTML = '<option value="">이름 선택</option>' + data.members.map(m => `<option>${esc(m.name)}</option>`).join('');
+  select.value = chosen;
+  fill('#bdayList', [...data.birthdays].sort((a, b) => a.date.localeCompare(b.date)).map(b => `<div class="row"><span><b>${esc(b.name)}</b> ${+b.date.slice(0, 2)}월 ${+b.date.slice(3)}일</span><button data-del="birthdays:${b.id}">삭제</button></div>`).join(''), '등록한 생일이 없어요.');
+}
 function renderChat() {
   const log = $('#chatLog'), list = [...data.chats].sort((a, b) => a.at - b.at).slice(-200);
   const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
@@ -997,6 +1029,7 @@ function renderNotices() {
 function render() {
   renderNotices();
   renderChat();
+  renderBirthdays();
   renderRsvp();
   document.querySelectorAll('.hideDone').forEach(i => i.checked = hideDone);
   const tasks = [...data.tasks].sort((a, b) => a.due.localeCompare(b.due));
@@ -1539,6 +1572,25 @@ $('#chatBox .chat').addEventListener('click', e => {
   else store.update('chats', c.id, { pinned: !c.pinned });
 });
 setInterval(() => document.querySelectorAll('#memberList [data-busy]').forEach(el => el.outerHTML = busyTag(el.dataset.busy)), 60000);
+$('#bdayForm').onsubmit = e => {
+  e.preventDefault();
+  if (!isAdmin) return;
+  const v = Object.fromEntries(new FormData(e.target)), month = +v.month, day = +v.day;
+  if (new Date(2024, month - 1, day).getDate() !== day) return toast('없는 날짜예요.');
+  const date = String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+  const old = data.birthdays.find(b => b.name === v.name);
+  old ? store.update('birthdays', old.id, { date }) : store.add('birthdays', { name: v.name, date });
+  e.target.reset();
+  toast('생일을 저장했어요.');
+};
+$('#bdayCards').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!myName) return toast('‘내 이름’을 먼저 골라 주세요.');
+  const text = e.target.elements.text.value.trim();
+  if (!text) return;
+  store.add('wishes', { to: e.target.closest('.bday').dataset.to, who: myName, text, at: Date.now(), year: new Date().getFullYear() });
+  e.target.reset();
+});
 $('#noticeForm').onsubmit = e => {
   e.preventDefault();
   const text = e.target.elements.text.value.trim();
