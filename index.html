@@ -568,6 +568,14 @@ header .logos{cursor:pointer;user-select:none;-webkit-user-select:none;touch-act
 #memberList .treatPick{display:flex;flex:none;gap:8px;padding:4px 0 10px}
 .msg.treat{align-self:center;align-items:center;max-width:90%;text-align:center}
 .msg.treat span{display:block;padding:12px 18px;border:2px dashed #c98a3d;border-radius:16px;background:#fff6e5;color:#6b4418;font-weight:700;font-size:15px}
+#pinBar{max-height:88px;overflow-y:auto;padding:6px 10px;background:#fff6e5;border-bottom:1px solid #e8cf9f;font-size:13px;color:#4a3a1a}
+#pinBar[hidden]{display:none}
+#pinBar div{display:flex;gap:8px;align-items:center;padding:2px 0}#pinBar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chatLog .acts,#chatLog .reply{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+#chatLog .acts button,#chatLog .reply button,#pinBar button{width:auto;padding:2px 8px;font-size:12px;line-height:1.6;border:1px solid #cdd6e4;border-radius:99px;background:#fff;color:#2b3950;cursor:pointer}
+#chatLog .acts button[aria-pressed="true"]{background:#dbe7ff;border-color:#5b7fc4;font-weight:700}
+#chatLog .result{margin-top:4px;font-size:13px;font-weight:700;color:#6b4418}
+#memberList .busy{margin-left:8px;font-size:12px;font-weight:400;color:#2f7d5c}#memberList .busy.on{color:#b05a2a}
 </style>
 </head>
 <body>
@@ -656,7 +664,7 @@ header .logos{cursor:pointer;user-select:none;-webkit-user-select:none;touch-act
     <div id="noticeList" class="list"></div>
   </div>
   <details id="chatBox"><summary>💬 단체 채팅</summary>
-  <div class="chat"><div id="chatLog" aria-live="polite"></div>
+  <div class="chat"><div id="pinBar" hidden></div><div id="chatLog" aria-live="polite"></div>
     <form id="chatForm"><input name="text" placeholder="메시지 보내기" maxlength="500" autocomplete="off" required aria-label="메시지"><button class="go">보내기</button></form></div></details>
   <form id="memberForm"><input name="name" class="wide" placeholder="이름" required maxlength="10"><button class="go">사람 추가</button></form>
   <h2>함께하는 사람</h2><div id="memberList" class="list"></div>
@@ -775,6 +783,15 @@ let allEvents = false;
 let mySid = '';
 let myPin = '';
 let treatTo = '';
+const ANSWERS = { yes: '좋아 👌', later: '다음에 🙏' };
+// 등록한 시간표로 지금 상태 계산 (시간표가 없으면 표시하지 않음)
+const busyTag = name => {
+  const mine = data.classes.filter(c => c.member === name);
+  if (!mine.length) return '';
+  const now = new Date(), day = '일월화수목금토'[now.getDay()], time = now.toTimeString().slice(0, 5);
+  const on = mine.some(c => c.day === day && c.start <= time && time < c.end);
+  return `<small class="busy ${on ? 'on' : ''}" data-busy="${esc(name)}">${on ? '수업·알바 중' : '비어 있음'}</small>`;
+};
 let selDay = '';
 let store;
 
@@ -790,6 +807,7 @@ if (!firebaseConfig.apiKey) {
     update: (c, id, v) => { Object.assign(data[c].find(x => x.id === id) || {}, v); keep(); },
     remove: (c, id) => { data[c] = data[c].filter(x => x.id !== id); keep(); },
     ack: (notice, sid) => { if (!data.noticeReads.some(r => r.notice === notice && r.sid === sid)) { data.noticeReads.push({ id: notice + '_' + sid, notice, sid, at: Date.now() }); keep(); } return Promise.resolve(); },
+    react: (id, name, v) => { const c = data.chats.find(x => x.id === id); if (!c) return; c.reactions ||= {}; if (v) c.reactions[name] = v; else delete c.reactions[name]; keep(); },
     rsvp: (id, day, name, v) => { const ev = data.events.find(x => x.id === id); if (!ev) return; ((ev.rsvp ||= {})[day] ||= {})[name] = v; keep(); }
   };
   $('#status').textContent = '연습 모드: 아직 다른 사람과 공유되지 않습니다.';
@@ -812,6 +830,7 @@ if (!firebaseConfig.apiKey) {
     update: (c, id, v) => F.updateDoc(F.doc(db, c, id), v).catch(fail),
     remove: (c, id) => F.deleteDoc(F.doc(db, c, id)).catch(fail),
     ack: (notice, sid) => F.setDoc(F.doc(db, 'noticeReads', notice + '_' + sid), { notice, sid, at: Date.now() }),
+    react: (id, name, v) => F.updateDoc(F.doc(db, 'chats', id), new F.FieldPath('reactions', name), v || F.deleteField()).catch(fail),
     rsvp: (id, day, name, v) => F.updateDoc(F.doc(db, 'events', id), new F.FieldPath('rsvp', day, name), v).catch(fail)
   };
   $('#login').hidden = false;
@@ -909,9 +928,17 @@ function renderChat() {
     const d = new Date(c.at), day = ymd(d), mine = c.who === myName;
     const head = day === lastDay ? '' : `<p class="chatDay">${d.getMonth() + 1}월 ${d.getDate()}일</p>`;
     lastDay = day;
-    const treat = /^(🍚 .+님, 밥|☕ .+님, 커피) 사주세요!$/.test(c.text);
-    return `${head}<div class="msg ${treat ? 'treat' : mine ? 'mine' : ''}">${mine && !treat ? '' : `<b>${esc(c.who)}</b>`}<span>${esc(c.text)}</span><small>${d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}${mine || isAdmin ? ` <button type="button" data-del="chats:${c.id}">삭제</button>` : ''}</small></div>`;
+    const found = c.text.match(/^(?:🍚 (.+)님, 밥|☕ (.+)님, 커피) 사주세요!$/), treat = !!found, target = found && (found[1] || found[2]);
+    const reply = !treat ? '' : `${c.answer ? `<div class="result">${esc(target)}: ${ANSWERS[c.answer] || ''}</div>` : ''}${target === myName ? `<div class="reply">${Object.entries(ANSWERS).map(([k, label]) => `<button type="button" data-answer="${k}" data-id="${c.id}">${label}</button>`).join('')}</div>` : ''}`;
+    const acts = ['👍', '✅'].map(mark => {
+      const names = Object.entries(c.reactions || {}).filter(([, v]) => v === mark).map(([n]) => n);
+      return `<button type="button" data-react="${mark}" data-id="${c.id}" aria-pressed="${names.includes(myName)}">${mark}${names.length ? ' ' + esc(names.join('·')) : ''}</button>`;
+    }).join('') + `<button type="button" data-fix="${c.id}">${c.pinned ? '고정 해제' : '📌 고정'}</button>`;
+    return `${head}<div class="msg ${treat ? 'treat' : mine ? 'mine' : ''}">${mine && !treat ? '' : `<b>${esc(c.who)}</b>`}<span>${esc(c.text)}</span>${reply}<div class="acts">${acts}</div><small>${d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}${mine || isAdmin ? ` <button type="button" data-del="chats:${c.id}">삭제</button>` : ''}</small></div>`;
   }).join('') || '<p class="chatDay">첫 메시지를 남겨 보세요.</p>';
+  const pinnedChats = data.chats.filter(c => c.pinned).sort((a, b) => b.at - a.at);
+  $('#pinBar').hidden = !pinnedChats.length;
+  $('#pinBar').innerHTML = pinnedChats.map(c => `<div><span>📌 <b>${esc(c.who)}</b> ${esc(c.text)}</span><button type="button" data-fix="${c.id}">해제</button></div>`).join('');
   if (log.innerHTML !== html) { log.innerHTML = html; if (atBottom) log.scrollTop = log.scrollHeight; }
   markChat(list.at(-1)?.at || 0);
 }
@@ -1074,7 +1101,7 @@ function render() {
   const myCount = data.classes.filter(c => me && c.member === me).length;
   $('#clearMine').hidden = !myCount; $('#clearMine').textContent = `내 시간표 전체 삭제 (${myCount}개)`;
   $('#clearAll').hidden = !isAdmin || !data.classes.length; $('#clearAll').textContent = `모두의 시간표 삭제 (${data.classes.length}개)`;
-  fill('#memberList', data.members.map(m => `<div class="row">${m.name === myName ? `<span><b>${esc(m.name)}</b></span>` : `<button type="button" class="who-btn" data-who="${esc(m.name)}" aria-expanded="${treatTo === m.name}">${esc(m.name)}</button>`}${isAdmin ? `<button data-del="members:${m.id}">삭제</button>` : ''}</div>${treatTo === m.name && m.name !== myName ? '<div class="treatPick"><button type="button" data-treat="밥">🍚 밥 사주세요</button><button type="button" data-treat="커피">☕ 커피 사주세요</button></div>' : ''}`).join(''), '함께할 사람을 추가해 주세요.');
+  fill('#memberList', data.members.map(m => `<div class="row">${m.name === myName ? `<span><b>${esc(m.name)}</b>${busyTag(m.name)}</span>` : `<button type="button" class="who-btn" data-who="${esc(m.name)}" aria-expanded="${treatTo === m.name}">${esc(m.name)}${busyTag(m.name)}</button>`}${isAdmin ? `<button data-del="members:${m.id}">삭제</button>` : ''}</div>${treatTo === m.name && m.name !== myName ? '<div class="treatPick"><button type="button" data-treat="밥">🍚 밥 사주세요</button><button type="button" data-treat="커피">☕ 커피 사주세요</button></div>' : ''}`).join(''), '함께할 사람을 추가해 주세요.');
   $('#memberForm').hidden = !isAdmin || !!firebaseConfig.apiKey;
   $('#access').hidden = !(isAdmin && firebaseConfig.apiKey);
   fill('#allowList', allowed.map(m => `<div class="row"><span><b>${esc(m.name || '이름 없음 (다시 등록해 주세요)')}</b> ${esc(m.id)}${pinned.has(m.id) ? '' : ' · PIN 미설정 (다시 등록해 주세요)'}</span><button data-deny="${esc(m.id)}">허용 해제</button></div>`).join(''), '아직 허용한 사람이 없어요.');
@@ -1501,6 +1528,17 @@ $('#memberList').addEventListener('click', e => {
   $('#chatBox').open = true;
   render();
 });
+$('#chatBox .chat').addEventListener('click', e => {
+  const b = e.target.closest('[data-react], [data-answer], [data-fix]');
+  if (!b) return;
+  if (!myName) return toast('‘내 이름’을 먼저 골라 주세요.');
+  const c = data.chats.find(x => x.id === (b.dataset.fix || b.dataset.id));
+  if (!c) return;
+  if (b.dataset.react) store.react(c.id, myName, c.reactions?.[myName] === b.dataset.react ? '' : b.dataset.react);
+  else if (b.dataset.answer) store.update('chats', c.id, { answer: b.dataset.answer });
+  else store.update('chats', c.id, { pinned: !c.pinned });
+});
+setInterval(() => document.querySelectorAll('#memberList [data-busy]').forEach(el => el.outerHTML = busyTag(el.dataset.busy)), 60000);
 $('#noticeForm').onsubmit = e => {
   e.preventDefault();
   const text = e.target.elements.text.value.trim();
