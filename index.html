@@ -582,6 +582,55 @@ header .logos{cursor:pointer;user-select:none;-webkit-user-select:none;touch-act
 .bday form{display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px;margin:8px 0 0;padding:0;border:0;background:none}
 .bday form input{flex:1;min-width:0}.bday form button{flex:none;width:auto}
 #bdayList .row{flex-wrap:nowrap;align-items:center}#bdayList .row span{flex:1;min-width:0}
+/* 내 이름 · PIN */
+#whoName{font-weight:600;white-space:nowrap}
+.who #pinBtn{width:auto;flex:none;padding:2px 8px;font-size:11px;font-weight:500}
+body.member #status{display:none}
+body.member .who{flex-direction:row;flex-wrap:wrap;align-items:center}
+body.member #whoName{flex:1}
+body.member #login{width:100%}
+nav #themeBtn{margin-top:6px}
+@media(max-width:760px){
+  nav #themeBtn{grid-column:span 15;flex-direction:row;gap:6px;margin-top:0}
+  body.member header h1{min-width:0;font-size:12.5px;line-height:1.3}body.member header h1 br{display:inline}
+  body.member header .logos{flex:none;margin:0}body.member header .logos img+img{display:none}
+  body.member .who{flex:none;flex-wrap:nowrap;gap:5px;margin-left:auto;margin-right:42px}
+  body.member #whoName{flex:none;font-size:13px}
+  body.member .who #login{width:auto;font-size:12px;padding:3px 7px}
+  body.member .who #pinBtn{order:2;font-size:11px;padding:3px 7px}
+}
+/* 다크 모드 */
+:root.dark{color-scheme:dark;--paper:#12151c;--card:#1b1f29;--soft:#262b37;--line:#303646;--ink:#e8ebf2;--sub:#9aa3b5;--deep:#4a6db0;--tint:#27344f;--berry:#ff8a80;--berry-bg:#3a2427}
+html.dark a,html.dark .ev>b,html.dark #dday b,html.dark .chips input:not(:checked)+span,html.dark #detail .opener,html.dark .evm em,html.dark .list .row .evm em,html.dark #homeNotice b,html.dark #noticeList small.reads b,html.dark .cal>div:nth-child(7n),html.dark #agenda button.go{color:#a9c4f5}
+html.dark #modeChips{background:var(--soft)}html.dark #modeChips input:checked+span{background:var(--card);color:#a9c4f5}
+html.dark #stats,html.dark #mine #stats,html.dark .table,html.dark #strip,html.dark dialog[open]{background:var(--card)}
+html.dark .top #dday,html.dark #mine .top{color:#fff}
+html.dark .top{background:#1c2a47}
+html.dark #mine .top,html.dark main>section:not(#mine)>.head{background:linear-gradient(170deg,#17233d 0%,#24395f 100%)}
+html.dark header,html.dark body:has(#mine:not([hidden])) header{background:#17233d;color:#fff;border-color:var(--line)}
+html.dark nav{background:#17233d}
+html.dark nav button{color:#b4c2dc}html.dark nav button[aria-selected=true],html.dark nav .more.on{color:#f1d28a;background:#ffffff14}
+html.dark .who select,html.dark .who button,html.dark body:has(#mine:not([hidden])) .who select{background:#262b37;color:#e8ebf2;border-color:var(--line)}
+html.dark #fab,html.dark body:has(#mine:not([hidden])) #fab{background:#4a6db0;color:#fff}
+html.dark .proj{background:color-mix(in srgb,var(--c) 28%,#1b1f29)!important;color:color-mix(in srgb,var(--c) 45%,#fff)!important}
+html.dark .shop .bar{background:var(--soft)}
+html.dark .table .row.task[data-s] select,html.dark .row select,html.dark #dInfo select{background-color:var(--soft);color:var(--ink)}
+html.dark .day .cls[data-slot]{background:#27344f!important;color:#cfe0ff!important}
+html.dark .chat{border-color:var(--line)}html.dark #chatLog{background:#141821}
+html.dark .msg:not(.mine):not(.treat) span{background:var(--soft);border-color:var(--line);color:var(--ink)}
+html.dark .chatDay,html.dark .msg small,html.dark .msg small button,html.dark .msg b{color:var(--sub)}
+html.dark #chatForm{background:var(--card);border-color:var(--line)}html.dark #chatForm input{background:var(--soft)}
+html.dark .msg.treat span,html.dark #pinBar,html.dark #chatLog .result{background:#332a18;color:#f1d28a;border-color:#8a6d33}
+html.dark #chatLog .acts button,html.dark #chatLog .reply button,html.dark #pinBar button{background:var(--soft);color:var(--ink);border-color:var(--line)}
+html.dark #chatLog .acts button[aria-pressed="true"]{background:var(--tint);border-color:#5b7fc4}
+html.dark .bday{background:#3a2430;border-color:#6b3d50;color:#ffd9e2}html.dark .bday p button{color:#f0b5c4}
+html.dark body.locked #gate,html.dark body.locked{background:var(--card)}html.dark body.locked{background:var(--paper)}
+/* 로그아웃·PIN 변경은 배경 없이 글자만 */
+.who #login,.who #pinBtn{background:none!important;border:0!important;box-shadow:none;color:inherit!important;opacity:.75}
+.who #login:hover,.who #pinBtn:hover{opacity:1;text-decoration:underline}
+body.member #mHead small{display:flex;align-items:center;flex-wrap:wrap}
+#mHead .pinMini{margin-left:auto;padding:0;border:0;background:none;color:inherit;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){body.member .who #pinBtn{display:none!important}}
 </style>
 </head>
 <body>
@@ -598,10 +647,13 @@ header .logos{cursor:pointer;user-select:none;-webkit-user-select:none;touch-act
   <button data-tab="times">시간표</button>
   <button class="extra" data-tab="links">자료</button>
   <button class="extra" data-tab="people">사람</button>
+  <button type="button" class="extra" id="themeBtn" data-icon="theme" aria-pressed="false">다크 모드</button>
   <button type="button" class="more" id="more" aria-expanded="false">더보기</button>
 </nav>
   <div class="who">
     <label>내 이름 <select id="me"></select></label>
+    <span id="whoName" hidden></span>
+    <button type="button" id="pinBtn" hidden>PIN 변경</button>
     <form id="sidForm" hidden><input name="sid" inputmode="numeric" pattern="[0-9]{4,12}" placeholder="학번" required aria-label="학번"><input name="pin" type="password" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" required placeholder="PIN (숫자 6~8자리)" aria-label="PIN" autocomplete="current-password"><button>학번으로 들어가기</button></form>
     <button id="login" hidden>관리자 로그인</button>
     <span id="status"></span>
@@ -613,7 +665,7 @@ header .logos{cursor:pointer;user-select:none;-webkit-user-select:none;touch-act
 
 
 
-<section id="mine"><div class="top"><div><div class="mo" id="mHead"></div><small id="todayText"></small><h1 class="page" id="hello"></h1><p id="summary"></p></div><div id="dday"></div><div id="strip" aria-label="이번 주 일정"></div><div class="key"><span><i></i>회의</span><span><i class="행사"></i>행사</span><span><i class="마감"></i>내 마감·시험</span></div></div><div id="stats"></div><button type="button" id="homeNotice" hidden></button><div id="bdayCards"></div><p><button type="button" id="pinBtn" hidden>🔒 내 PIN 번호 변경</button></p><p id="nightNote" hidden>🌙 아직 안 자요? 할 일은 내일의 내가 할게요</p><div class="cols"><div class="mainCol"><h2>지연·마감 임박 (3일 이내)</h2><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="urgent" class="table"></div><h2>내가 맡은 다른 일</h2><p><label><input type="checkbox" class="hideDone"> 완료한 일 숨기기</label></p><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="myList" class="table"></div><div id="helpBox" hidden><h2>도움이 필요한 팀원</h2><div id="helpList" class="table"></div></div></div><aside><h2>다가오는 일정</h2><div id="upcoming"></div></aside></div></section>
+<section id="mine"><div class="top"><div><div class="mo" id="mHead"></div><small id="todayText"></small><h1 class="page" id="hello"></h1><p id="summary"></p></div><div id="dday"></div><div id="strip" aria-label="이번 주 일정"></div><div class="key"><span><i></i>회의</span><span><i class="행사"></i>행사</span><span><i class="마감"></i>내 마감·시험</span></div></div><div id="stats"></div><button type="button" id="homeNotice" hidden></button><div id="bdayCards"></div><p id="nightNote" hidden>🌙 아직 안 자요? 할 일은 내일의 내가 할게요</p><div class="cols"><div class="mainCol"><h2>지연·마감 임박 (3일 이내)</h2><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="urgent" class="table"></div><h2>내가 맡은 다른 일</h2><p><label><input type="checkbox" class="hideDone"> 완료한 일 숨기기</label></p><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="myList" class="table"></div><div id="helpBox" hidden><h2>도움이 필요한 팀원</h2><div id="helpList" class="table"></div></div></div><aside><h2>다가오는 일정</h2><div id="upcoming"></div></aside></div></section>
 
 <section id="tasks" hidden>
   <div class="head"><div><h1 class="page">전체 할 일</h1><p>사업별 진행률과 모든 할 일을 한눈에 봐요.</p></div><button type="button" class="go" id="newTask">+ 할 일 추가</button></div>
@@ -892,7 +944,8 @@ if (!firebaseConfig.apiKey) {
     fixedName = '';
     mySid = sid;
     myPin = pin;
-    $('#pinBtn').hidden = !sid;
+    $('#pinBtn').hidden = $('#whoName').hidden = !sid;
+    document.body.classList.toggle('member', !!sid);
     $('#sidForm').elements.pin.value = '';
     if (sid) myName = '';
     store.allow = (id, name, pin) => F.writeBatch(db).set(F.doc(db, 'allowed', id), { at: Date.now(), name }).set(F.doc(db, 'pins', id), { pin }).commit().then(() => toast('등록했어요.')).catch(fail);
@@ -1039,6 +1092,7 @@ function render() {
   $('#me').disabled = !!fixedName;
   const memberLogin = !!firebaseConfig.apiKey && !isAdmin;
   $('#me').closest('label').hidden = memberLogin;
+  $('#whoName').textContent = myName ? `${myName}님` : '';
   $('#me').innerHTML = '<option value="">선택</option>' + names.map(n => `<option ${n === me ? 'selected' : ''}>${esc(n)}</option>`).join('');
   chips('#ownerChips', names, 'checkbox', 'owners', picked('#ownerChips'));
   chips('#peopleChips', names, 'checkbox', 'people', picked('#peopleChips'));
@@ -1109,7 +1163,7 @@ function render() {
   {
     const urgent = my.filter(t => t.status !== '완료' && t.due <= soon).length, late = my.filter(t => t.status !== '완료' && t.due < today).length;
     const title = !me ? (memberLogin ? '이름 등록이<br>필요해요' : '내 이름을<br>골라 주세요') : urgent ? `3일 안에 챙길 일이<br><em>${urgent}개</em> 있어요` : '지금은<br>급한 일이 없어요';
-    $('#mHead').innerHTML = `<small>${esc(new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }))}${me ? ` · ${esc(me)}님` : ''}</small><h1>${title}</h1>${late ? `<p>마감이 지난 일 ${late}개가 있어요</p>` : ''}`;
+    $('#mHead').innerHTML = `<small>${esc(new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }))}${me ? ` · ${esc(me)}님` : ''}${mySid ? '<button type="button" class="pinMini">PIN 변경</button>' : ''}</small><h1>${title}</h1>${late ? `<p>마감이 지난 일 ${late}개가 있어요</p>` : ''}`;
   }
   const coming = myEvents.map(e => ({ ...e, date: nextDate(e, today) })).filter(e => e.date).sort(byTime).slice(0, 8);
   fill('#upcoming', coming.map(e => `<button type="button" class="ev" data-ev="${e.id}|${e.date}"><b>${+e.date.slice(8)}<small>${+e.date.slice(5, 7)}월 (${'일월화수목금토'[weekday(e.date)]})</small></b><span>${esc(e.title)}<small>${span(e) ? esc(span(e)) + ' · ' : ''}${esc(e.type)}${e.repeat ? ' · 매주 반복' : ''}${rsvpCount(e, e.date)}</small></span></button>`).join(''), '예정된 일정이 없어요. 캘린더에서 추가해 보세요.');
@@ -1187,7 +1241,7 @@ function render() {
 }
 
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-const ICONS = {
+const ICONS = { theme: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
   mine: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9',
   tasks: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
   cal: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4',
@@ -1197,7 +1251,23 @@ const ICONS = {
   people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 7M18 14a7 7 0 0 1 4 7',
   more: 'M5 12h.01M12 12h.01M19 12h.01'
 };
-document.querySelectorAll('nav button').forEach(b => b.insertAdjacentHTML('afterbegin', icon(ICONS[b.dataset.tab || 'more'])));
+document.querySelectorAll('nav button').forEach(b => b.insertAdjacentHTML('afterbegin', icon(ICONS[b.dataset.tab || b.dataset.icon || 'more'])));
+// 다크 모드: 고른 값은 이 기기에 저장
+const setTheme = dark => {
+  document.documentElement.classList.toggle('dark', dark);
+  const b = $('#themeBtn');
+  b.setAttribute('aria-pressed', dark);
+  b.lastChild.textContent = dark ? '라이트 모드' : '다크 모드';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#12151c' : '#213a61');
+};
+let darkSaved = false;
+try { darkSaved = localStorage.getItem('theme') === 'dark'; } catch {}
+setTheme(darkSaved);
+$('#themeBtn').onclick = () => {
+  const dark = !document.documentElement.classList.contains('dark');
+  setTheme(dark);
+  try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
+};
 $('.top').style.setProperty('--logo', `url("${document.querySelector('header .logos img+img').src}")`);
 $('#grid').addEventListener('click', e => {
   const cell = e.target.closest('div[data-day]');
@@ -1535,6 +1605,7 @@ $('#allowForm').onsubmit = e => {
   e.target.reset();
 };
 $('#pinBtn').onclick = () => { $('#pinForm').reset(); $('#pinDialog').showModal(); };
+$('#mHead').addEventListener('click', e => { if (e.target.closest('.pinMini')) $('#pinBtn').click(); });
 $('#pinClose').onclick = () => $('#pinDialog').close();
 $('#pinForm').onsubmit = async e => {
   e.preventDefault();
