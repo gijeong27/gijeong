@@ -385,6 +385,52 @@ dialog,#noteForm.sheet,#linkForm.sheet,#memberForm.sheet:not([hidden]),#allowFor
 #chatForm input{flex:1;min-width:0}#chatForm button{flex:none}
 nav button.unread{position:relative}nav button.unread::after{content:"";position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--berry)}
 @media(max-width:760px){.chat{border:0}nav button.unread::after{top:3px;right:calc(50% - 16px)}}
+/* 참석 조사 */
+#rsvp{margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);font-size:14px}
+#rsvp h3{margin:0 0 8px;font-size:14px}#rsvp h3 small{font-weight:400;color:var(--sub)}#rsvp p{margin:6px 0 0}
+.rsvpBtns{display:flex;gap:8px}.rsvpBtns button{flex:1}.rsvpBtns button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:600}
+/* 중간 폭: 할 일 칸이 좁으면 두 줄로 (화면 폭이 아니라 목록 폭 기준) */
+@media(min-width:761px){
+.mainCol,#tasks{container-type:inline-size}
+@container (max-width:640px){
+.thead{display:none}
+.row.task{grid-template-columns:auto auto minmax(0,1fr) 108px;row-gap:2px}
+.row.task .name{grid-column:1/-1}
+}
+}
+/* 모바일: 누를 수 있는 목록 표시, 시간표 사용법 */
+@media(max-width:760px){
+.list .row:has(>button){position:relative;padding-right:36px}
+.list .row:has(>button)::after{content:"⌄";position:absolute;right:14px;top:12px;color:var(--sub);font-size:18px;line-height:1}
+.list .row.open::after{content:"⌃"}
+.list .row:has(>[data-ev],>[data-cls])::after{content:"›";top:50%;transform:translateY(-50%);font-size:22px}
+#times .head p{display:block;font-size:13px}
+}
+/* 채팅: 바깥 상자 없이 말풍선만 */
+.chat{border:0;background:none}
+#chatLog{background:none;padding:4px 0 12px}
+.msg span{background:var(--card);border:1px solid var(--line)}.msg.mine span{background:var(--deep);border-color:var(--deep)}
+#chatForm{padding:8px 0 0;background:none}
+@media(max-width:760px){
+/* 흰 판 경계 */
+#strip,#stats,.table,.top #dday{border:1px solid var(--line)}
+/* 상태: 점 대신 글자색, 진행이 필요한 것만 강조 */
+.table .row.task[data-s] select{background:none;padding-left:0;color:var(--sub);text-align:right;text-align-last:right}
+.table .row.task[data-s="진행 중"] select{color:var(--deep);font-weight:600}
+.table .row.task[data-s="검토 요청"] select{color:#6b5b91;font-weight:600}
+.table .row.task[data-s="도움 필요"] select{color:#8a6416;font-weight:600}
+/* 글자 위계·숫자 */
+h1.page,.top h1.page{letter-spacing:-.03em}h2{font-weight:700}
+#stats b,.top #dday b,.cal>div>b,.row.task .due,.shop small{font-variant-numeric:tabular-nums}
+#stats b,.top #dday b{letter-spacing:-.03em}
+/* 달력: 오늘 표시 축소, 점은 3개까지 */
+.cal>div>b{width:24px;height:24px;line-height:24px}
+.cal>div>i:nth-of-type(n+4){display:none}
+.cal>div:has(>i:nth-of-type(4))::after{content:"+";display:inline-block;vertical-align:top;font-size:11px;line-height:6px;color:var(--sub)}
+/* 창 여백, 로고 무게 */
+dialog{padding-top:36px}.x{top:20px}
+.logos img+img{padding:2px}
+}
 </style>
 </head>
 <body>
@@ -485,6 +531,7 @@ nav button.unread{position:relative}nav button.unread::after{content:"";position
 </dialog>
 <dialog id="eventDialog">
   <h2 id="eventTitle">일정 추가</h2>
+  <div id="rsvp" hidden></div>
   <form id="eventForm"><label class="field full"><span>일정 이름</span><input name="title" required></label><label class="field "><span>날짜</span><input name="date" type="date" required></label><label class="field "><span>종류</span><select name="type"><option>회의</option><option>행사</option><option>시험</option></select></label><label class="field"><span>시작 (선택)</span><input name="start" type="time"></label><label class="field"><span>끝 (선택)</span><input name="end" type="time"></label><label class="full"><input name="repeat" type="checkbox"> 매주 반복</label><label class="field full"><span>반복 종료일 (선택)</span><input name="until" type="date"></label><div class="actions"><button type="button" id="delOne">이 날짜만 삭제</button><button type="button" id="delEvent">삭제</button><button class="go">저장</button></div></form>
   <button type="button" class="x" id="eventClose" aria-label="닫기">×</button>
 </dialog>
@@ -580,7 +627,8 @@ if (!firebaseConfig.apiKey) {
   store = {
     add: (c, v) => { data[c].push({ ...v, id: crypto.randomUUID() }); keep(); },
     update: (c, id, v) => { Object.assign(data[c].find(x => x.id === id) || {}, v); keep(); },
-    remove: (c, id) => { data[c] = data[c].filter(x => x.id !== id); keep(); }
+    remove: (c, id) => { data[c] = data[c].filter(x => x.id !== id); keep(); },
+    rsvp: (id, day, name, v) => { const ev = data.events.find(x => x.id === id); if (!ev) return; ((ev.rsvp ||= {})[day] ||= {})[name] = v; keep(); }
   };
   $('#status').textContent = '연습 모드: 아직 다른 사람과 공유되지 않습니다.';
 } else {
@@ -600,7 +648,8 @@ if (!firebaseConfig.apiKey) {
   store = {
     add: (c, v) => F.addDoc(F.collection(db, c), v).catch(fail),
     update: (c, id, v) => F.updateDoc(F.doc(db, c, id), v).catch(fail),
-    remove: (c, id) => F.deleteDoc(F.doc(db, c, id)).catch(fail)
+    remove: (c, id) => F.deleteDoc(F.doc(db, c, id)).catch(fail),
+    rsvp: (id, day, name, v) => F.updateDoc(F.doc(db, 'events', id), new F.FieldPath('rsvp', day, name), v).catch(fail)
   };
   $('#login').hidden = false;
   $('#login').onclick = () => auth.currentUser && !$('main').hidden ? A.signOut(auth) : A.signInWithPopup(auth, new A.GoogleAuthProvider()).catch(fail);
@@ -690,8 +739,23 @@ function markChat(latest) {
   document.querySelectorAll('nav [data-tab="people"], #more').forEach(b => b.classList.toggle('unread', latest > seen));
 }
 
+const rsvpCount = (e, day) => { const n = Object.values(e.rsvp?.[day] || {}).filter(v => v === '참석').length; return n ? ` · 참석 ${n}명` : ''; };
+let rsvpAt = null;
+function renderRsvp() {
+  const box = $('#rsvp'), ev = rsvpAt && data.events.find(x => x.id === rsvpAt.id);
+  box.hidden = !ev || ev.type === '시험';
+  if (box.hidden) return;
+  const answers = ev.rsvp?.[rsvpAt.day] || {};
+  const names = [...new Set([...data.members.map(m => m.name), ...Object.keys(answers), myName].filter(Boolean))];
+  const group = (label, list) => `<p><b>${label} ${list.length}</b> ${esc(list.join(', '))}</p>`;
+  box.innerHTML = `<h3>참석 조사 <small>${+rsvpAt.day.slice(5, 7)}월 ${+rsvpAt.day.slice(8)}일</small></h3>
+    <div class="rsvpBtns">${['참석', '불참'].map(v => `<button type="button" data-rsvp="${v}" aria-pressed="${answers[myName] === v}">${v}</button>`).join('')}</div>
+    ${['참석', '불참'].map(v => group(v, names.filter(n => answers[n] === v))).join('')}${group('미응답', names.filter(n => !answers[n]))}`;
+}
+
 function render() {
   renderChat();
+  renderRsvp();
   document.querySelectorAll('.hideDone').forEach(i => i.checked = hideDone);
   const tasks = [...data.tasks].sort((a, b) => a.due.localeCompare(b.due));
   const me = myName;
@@ -761,7 +825,7 @@ function render() {
   const mine = tasks.filter(t => t.status !== '완료' && owners(t).includes(me)).length;
   $('#summary').textContent = me ? `${me}님, 남은 할 일 ${mine}개` : memberLogin ? '관리자에게 이름 등록을 요청해 주세요.' : '‘내 이름’을 골라 주세요.';
   const coming = data.events.map(e => ({ ...e, date: nextDate(e, today) })).filter(e => e.date).sort(byTime).slice(0, 8);
-  fill('#upcoming', coming.map(e => `<button type="button" class="ev" data-ev="${e.id}|${e.date}"><b>${+e.date.slice(8)}<small>${+e.date.slice(5, 7)}월 (${'일월화수목금토'[weekday(e.date)]})</small></b><span>${esc(e.title)}<small>${span(e) ? esc(span(e)) + ' · ' : ''}${esc(e.type)}${e.repeat ? ' · 매주 반복' : ''}</small></span></button>`).join(''), '예정된 일정이 없어요. 캘린더에서 추가해 보세요.');
+  fill('#upcoming', coming.map(e => `<button type="button" class="ev" data-ev="${e.id}|${e.date}"><b>${+e.date.slice(8)}<small>${+e.date.slice(5, 7)}월 (${'일월화수목금토'[weekday(e.date)]})</small></b><span>${esc(e.title)}<small>${span(e) ? esc(span(e)) + ' · ' : ''}${esc(e.type)}${e.repeat ? ' · 매주 반복' : ''}${rsvpCount(e, e.date)}</small></span></button>`).join(''), '예정된 일정이 없어요. 캘린더에서 추가해 보세요.');
   const open = my.filter(t => t.status !== '완료');
   const monday = new Date(today + 'T00:00');
   monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
@@ -822,7 +886,7 @@ function render() {
   const prefix = ymd(month).slice(0, 7);
   if (!selDay.startsWith(prefix)) selDay = today.startsWith(prefix) ? today : prefix + '-01';
   $('#grid [data-day="' + selDay + '"]')?.classList.add('picked');
-  const list = data.events.filter(e => occurs(e, selDay)).map(e => `<button type="button" data-ev="${e.id}|${selDay}"><b>${esc(e.title)}</b><br><small>${esc([span(e), e.type].filter(Boolean).join(' · '))}</small></button>`)
+  const list = data.events.filter(e => occurs(e, selDay)).map(e => `<button type="button" data-ev="${e.id}|${selDay}"><b>${esc(e.title)}</b><br><small>${esc([span(e), e.type].filter(Boolean).join(' · ') + rsvpCount(e, selDay))}</small></button>`)
     .concat(tasks.filter(t => t.due === selDay && t.status !== '완료').map(t => `<button type="button" data-open="${t.id}"><b>${esc(t.title)}</b><br><small>${esc(t.project)} 마감</small></button>`));
   $('#agenda').innerHTML = `<h2>${+selDay.slice(5, 7)}월 ${+selDay.slice(8)}일</h2>${list.join('') || '<div class="empty">이 날은 일정이 없어요.</div>'}<button type="button" class="go" data-add="${selDay}">+ 이 날 일정 추가</button>`;
   fill('#noteList', [...data.notes].sort((a, b) => b.date.localeCompare(a.date))
@@ -961,6 +1025,8 @@ function openEvent(date, id, day) {
   $('#delOne').hidden = !(ev?.repeat && day);
   $('#delOne').dataset.day = '';
   $('#delOne').dataset.skip = day || '';
+  rsvpAt = ev ? { id, day: day || nextDate(ev, ymd(new Date())) || ev.date } : null;
+  renderRsvp();
   $('#eventDialog').showModal();
   if (!ev) f.elements.title.focus();
 }
@@ -1162,6 +1228,13 @@ $('#chatForm').onsubmit = e => {
   input.value = '';
   store.add('chats', { who: myName, text, at: Date.now() });
   $('#chatLog').scrollTop = $('#chatLog').scrollHeight;
+};
+$('#rsvp').onclick = e => {
+  const b = e.target.closest('[data-rsvp]');
+  if (!b || !rsvpAt) return;
+  if (!myName) return notice('‘내 이름’을 먼저 골라 주세요.');
+  const now = data.events.find(x => x.id === rsvpAt.id)?.rsvp?.[rsvpAt.day]?.[myName];
+  store.rsvp(rsvpAt.id, rsvpAt.day, myName, now === b.dataset.rsvp ? '' : b.dataset.rsvp);
 };
 $('#me').onchange = () => { myName = $('#me').value; try { localStorage.setItem('myName', myName); } catch {} render(); };
 render();
