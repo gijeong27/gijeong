@@ -373,6 +373,18 @@ nav{border-radius:0;box-shadow:none;border-top:1px solid var(--line)}
 nav button,nav button svg{border-radius:8px}
 dialog,#noteForm.sheet,#linkForm.sheet,#memberForm.sheet:not([hidden]),#allowForm.sheet{border-radius:16px 16px 0 0}
 }
+/* 단체 채팅 */
+.chat{display:flex;flex-direction:column;height:min(520px,62vh);height:min(520px,62dvh);background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+#chatLog{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px;display:flex;flex-direction:column;gap:8px}
+.chatDay{margin:4px 0;text-align:center;font-size:12px;color:var(--sub)}
+.msg{display:flex;flex-direction:column;align-items:flex-start;max-width:80%;align-self:flex-start}.msg.mine{align-self:flex-end;align-items:flex-end}
+.msg b{font-size:12px;font-weight:600;color:var(--sub)}
+.msg span{padding:7px 12px;border-radius:12px;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}.msg.mine span{background:var(--deep);color:#fff}
+.msg small{font-size:11px;color:var(--sub)}.msg small button{border:0;background:none;padding:0 4px;font-size:11px;color:var(--sub)}
+#chatForm{flex-wrap:nowrap;margin:0;padding:8px;border:0;border-top:1px solid var(--line);border-radius:0;gap:8px}
+#chatForm input{flex:1;min-width:0}#chatForm button{flex:none}
+nav button.unread{position:relative}nav button.unread::after{content:"";position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--berry)}
+@media(max-width:760px){.chat{border:0}nav button.unread::after{top:3px;right:calc(50% - 16px)}}
 </style>
 </head>
 <body>
@@ -452,6 +464,9 @@ dialog,#noteForm.sheet,#linkForm.sheet,#memberForm.sheet:not([hidden]),#allowFor
 </section>
 <section id="people" hidden>
   <div class="head"><div><h1 class="page">사람</h1><p>함께하는 사람과 사업을 관리해요.</p></div></div>
+  <h2>단체 채팅</h2>
+  <div class="chat"><div id="chatLog" aria-live="polite"></div>
+    <form id="chatForm"><input name="text" placeholder="메시지 보내기" maxlength="500" autocomplete="off" required aria-label="메시지"><button class="go">보내기</button></form></div>
   <form id="memberForm"><input name="name" class="wide" placeholder="이름" required maxlength="10"><button class="go">사람 추가</button></form>
   <h2>함께하는 사람</h2><div id="memberList" class="list"></div>
   <h2>추가한 사업</h2><div id="projectList" class="list"></div>
@@ -519,7 +534,7 @@ const ADMIN_EMAIL = "dmlrhdrlwjd@gmail.com";  // 관리자 Gmail (소문자)
 // ▲▲ 비워 두면 '연습 모드'(이 브라우저에만 저장)로 동작합니다 ▲▲
 
 const $ = s => document.querySelector(s);
-const data = { tasks: [], events: [], notes: [], members: [], classes: [], checks: [], comments: [], links: [], projects: [] };
+const data = { tasks: [], events: [], notes: [], members: [], classes: [], checks: [], comments: [], links: [], projects: [], chats: [] };
 const BASE = ['축제', '간식행사', '설문조사', '간담회', '홍보', '정기회의'];
 let slotRange = [], slotDay = 0, isAdmin = !firebaseConfig.apiKey, allowed = [];
 const COLORS = ['#b9d0ff','#ffd3a1','#b5e5c4','#e0c6f5','#ffc1cf','#aee3ea','#f2e394','#d9c6b4'];
@@ -654,7 +669,29 @@ function taskRow(t) {
 }
 const fill = (sel, html, empty) => $(sel).innerHTML = html || `<div class="empty">${empty}</div>`;
 
+function renderChat() {
+  const log = $('#chatLog'), list = [...data.chats].sort((a, b) => a.at - b.at).slice(-200);
+  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  let lastDay = '';
+  const html = list.map(c => {
+    const d = new Date(c.at), day = ymd(d), mine = c.who === myName;
+    const head = day === lastDay ? '' : `<p class="chatDay">${d.getMonth() + 1}월 ${d.getDate()}일</p>`;
+    lastDay = day;
+    return `${head}<div class="msg ${mine ? 'mine' : ''}">${mine ? '' : `<b>${esc(c.who)}</b>`}<span>${esc(c.text)}</span><small>${d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}${mine || isAdmin ? ` <button type="button" data-del="chats:${c.id}">삭제</button>` : ''}</small></div>`;
+  }).join('') || '<p class="chatDay">첫 메시지를 남겨 보세요.</p>';
+  if (log.innerHTML !== html) { log.innerHTML = html; if (atBottom) log.scrollTop = log.scrollHeight; }
+  markChat(list.at(-1)?.at || 0);
+}
+// 안 읽은 메시지 표시
+function markChat(latest) {
+  let seen = 0;
+  try { seen = +localStorage.getItem('chatSeen') || 0; } catch {}
+  if (!$('#people').hidden && !$('main').hidden) { seen = Math.max(seen, latest); try { localStorage.setItem('chatSeen', seen); } catch {} }
+  document.querySelectorAll('nav [data-tab="people"], #more').forEach(b => b.classList.toggle('unread', latest > seen));
+}
+
 function render() {
+  renderChat();
   document.querySelectorAll('.hideDone').forEach(i => i.checked = hideDone);
   const tasks = [...data.tasks].sort((a, b) => a.due.localeCompare(b.due));
   const me = myName;
@@ -830,6 +867,7 @@ const show = tab => document.querySelectorAll('nav button[data-tab]').forEach(b 
   if (SHEETS[b.dataset.tab]) $(SHEETS[b.dataset.tab]).reset();
   if (b.dataset.tab === tab) $('#fab').hidden = tab === 'people' && !isAdmin;
   $('#' + b.dataset.tab).hidden = b.dataset.tab !== tab;
+  if (b.dataset.tab === 'people' && tab === 'people') { renderChat(); $('#chatLog').scrollTop = $('#chatLog').scrollHeight; }
 });
 
 function ask(text, { input = false, cancel = true } = {}) {
@@ -1115,6 +1153,15 @@ $('#allowForm').onsubmit = e => {
   store.allow(sid, name);
   if (!data.members.some(m => m.name === name)) store.add('members', { name });
   e.target.reset();
+};
+$('#chatForm').onsubmit = e => {
+  e.preventDefault();
+  const input = e.target.elements.text, text = input.value.trim();
+  if (!myName) return notice('‘내 이름’을 먼저 골라 주세요.');
+  if (!text) return;
+  input.value = '';
+  store.add('chats', { who: myName, text, at: Date.now() });
+  $('#chatLog').scrollTop = $('#chatLog').scrollHeight;
 };
 $('#me').onchange = () => { myName = $('#me').value; try { localStorage.setItem('myName', myName); } catch {} render(); };
 render();
