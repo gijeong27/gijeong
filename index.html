@@ -559,6 +559,15 @@ header .logos{cursor:pointer;user-select:none;-webkit-user-select:none;touch-act
 @keyframes fly{0%{transform:translate(105vw,20vh) rotate(8deg)}50%{transform:translate(40vw,-16vh) rotate(-8deg) scale(1.35)}100%{transform:translate(-140px,-30vh) rotate(6deg)}}
 @keyframes rain{from{transform:translateY(0) rotate(0)}to{transform:translateY(110vh) rotate(300deg)}}
 #eventScope{justify-content:flex-end;margin-bottom:8px}.rsvpBtns[hidden]{display:none}
+#chatBox{margin:18px 0}
+#chatBox summary{cursor:pointer;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600}
+#chatBox[open] summary{margin-bottom:8px}
+#chatBox.unread summary::after{content:" ● 새 메시지";color:#d64545;font-size:12px}
+#chatBox .chat{height:min(360px,50vh);height:min(360px,50dvh)}
+#memberList .row .who-btn{display:block!important;flex:1;min-width:0;text-align:left;border:0;background:none;padding:4px 0;font-weight:600;color:inherit;cursor:pointer}
+#memberList .treatPick{display:flex;flex:none;gap:8px;padding:4px 0 10px}
+.msg.treat{align-self:center;align-items:center;max-width:90%;text-align:center}
+.msg.treat span{display:block;padding:12px 18px;border:2px dashed #c98a3d;border-radius:16px;background:#fff6e5;color:#6b4418;font-weight:700;font-size:15px}
 </style>
 </head>
 <body>
@@ -646,9 +655,9 @@ header .logos{cursor:pointer;user-select:none;-webkit-user-select:none;touch-act
     <form id="noticeForm"><textarea name="text" placeholder="모든 사람에게 알릴 내용" maxlength="500" required aria-label="공지 내용"></textarea><button class="go">공지 보내기</button></form>
     <div id="noticeList" class="list"></div>
   </div>
-  <h2>단체 채팅</h2>
+  <details id="chatBox"><summary>💬 단체 채팅</summary>
   <div class="chat"><div id="chatLog" aria-live="polite"></div>
-    <form id="chatForm"><input name="text" placeholder="메시지 보내기" maxlength="500" autocomplete="off" required aria-label="메시지"><button class="go">보내기</button></form></div>
+    <form id="chatForm"><input name="text" placeholder="메시지 보내기" maxlength="500" autocomplete="off" required aria-label="메시지"><button class="go">보내기</button></form></div></details>
   <form id="memberForm"><input name="name" class="wide" placeholder="이름" required maxlength="10"><button class="go">사람 추가</button></form>
   <h2>함께하는 사람</h2><div id="memberList" class="list"></div>
   <h2>추가한 사업</h2><div id="projectList" class="list"></div>
@@ -765,6 +774,7 @@ let fixedName = '';
 let allEvents = false;
 let mySid = '';
 let myPin = '';
+let treatTo = '';
 let selDay = '';
 let store;
 
@@ -899,7 +909,8 @@ function renderChat() {
     const d = new Date(c.at), day = ymd(d), mine = c.who === myName;
     const head = day === lastDay ? '' : `<p class="chatDay">${d.getMonth() + 1}월 ${d.getDate()}일</p>`;
     lastDay = day;
-    return `${head}<div class="msg ${mine ? 'mine' : ''}">${mine ? '' : `<b>${esc(c.who)}</b>`}<span>${esc(c.text)}</span><small>${d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}${mine || isAdmin ? ` <button type="button" data-del="chats:${c.id}">삭제</button>` : ''}</small></div>`;
+    const treat = /^(🍚 .+님, 밥|☕ .+님, 커피) 사주세요!$/.test(c.text);
+    return `${head}<div class="msg ${treat ? 'treat' : mine ? 'mine' : ''}">${mine && !treat ? '' : `<b>${esc(c.who)}</b>`}<span>${esc(c.text)}</span><small>${d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}${mine || isAdmin ? ` <button type="button" data-del="chats:${c.id}">삭제</button>` : ''}</small></div>`;
   }).join('') || '<p class="chatDay">첫 메시지를 남겨 보세요.</p>';
   if (log.innerHTML !== html) { log.innerHTML = html; if (atBottom) log.scrollTop = log.scrollHeight; }
   markChat(list.at(-1)?.at || 0);
@@ -908,8 +919,9 @@ function renderChat() {
 function markChat(latest) {
   let seen = 0;
   try { seen = +localStorage.getItem('chatSeen') || 0; } catch {}
-  if (!$('#people').hidden && !$('main').hidden) { seen = Math.max(seen, latest); try { localStorage.setItem('chatSeen', seen); } catch {} }
+  if ($('#chatBox').open && !$('#people').hidden && !$('main').hidden) { seen = Math.max(seen, latest); try { localStorage.setItem('chatSeen', seen); } catch {} }
   document.querySelectorAll('nav [data-tab="people"], #more').forEach(b => b.classList.toggle('unread', latest > seen));
+  $('#chatBox').classList.toggle('unread', latest > seen);
 }
 
 const rsvpCount = (e, day) => { const n = Object.values(e.rsvp?.[day] || {}).filter(v => v === '참석').length; return n ? ` · 참석 ${n}명` : ''; };
@@ -1062,7 +1074,7 @@ function render() {
   const myCount = data.classes.filter(c => me && c.member === me).length;
   $('#clearMine').hidden = !myCount; $('#clearMine').textContent = `내 시간표 전체 삭제 (${myCount}개)`;
   $('#clearAll').hidden = !isAdmin || !data.classes.length; $('#clearAll').textContent = `모두의 시간표 삭제 (${data.classes.length}개)`;
-  fill('#memberList', data.members.map(m => `<div class="row"><span><b>${esc(m.name)}</b></span>${isAdmin ? `<button data-del="members:${m.id}">삭제</button>` : ''}</div>`).join(''), '함께할 사람을 추가해 주세요.');
+  fill('#memberList', data.members.map(m => `<div class="row">${m.name === myName ? `<span><b>${esc(m.name)}</b></span>` : `<button type="button" class="who-btn" data-who="${esc(m.name)}" aria-expanded="${treatTo === m.name}">${esc(m.name)}</button>`}${isAdmin ? `<button data-del="members:${m.id}">삭제</button>` : ''}</div>${treatTo === m.name && m.name !== myName ? '<div class="treatPick"><button type="button" data-treat="밥">🍚 밥 사주세요</button><button type="button" data-treat="커피">☕ 커피 사주세요</button></div>' : ''}`).join(''), '함께할 사람을 추가해 주세요.');
   $('#memberForm').hidden = !isAdmin || !!firebaseConfig.apiKey;
   $('#access').hidden = !(isAdmin && firebaseConfig.apiKey);
   fill('#allowList', allowed.map(m => `<div class="row"><span><b>${esc(m.name || '이름 없음 (다시 등록해 주세요)')}</b> ${esc(m.id)}${pinned.has(m.id) ? '' : ' · PIN 미설정 (다시 등록해 주세요)'}</span><button data-deny="${esc(m.id)}">허용 해제</button></div>`).join(''), '아직 허용한 사람이 없어요.');
@@ -1477,6 +1489,18 @@ $('#pinForm').onsubmit = async e => {
     toast('PIN을 바꿨어요.');
   } catch (err) { fail(err); }
 };
+$('#chatBox').ontoggle = () => { renderChat(); $('#chatLog').scrollTop = $('#chatLog').scrollHeight; };
+$('#memberList').addEventListener('click', e => {
+  const who = e.target.closest('[data-who]'), pick = e.target.closest('[data-treat]');
+  if (who) { treatTo = treatTo === who.dataset.who ? '' : who.dataset.who; render(); }
+  if (!pick || !treatTo) return;
+  if (!myName) return toast('‘내 이름’을 먼저 골라 주세요.');
+  const kind = pick.dataset.treat;
+  store.add('chats', { who: myName, text: `${kind === '밥' ? '🍚' : '☕'} ${treatTo}님, ${kind} 사주세요!`, at: Date.now() });
+  treatTo = '';
+  $('#chatBox').open = true;
+  render();
+});
 $('#noticeForm').onsubmit = e => {
   e.preventDefault();
   const text = e.target.elements.text.value.trim();
