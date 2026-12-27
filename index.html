@@ -225,8 +225,8 @@ body{font-size:16px}body.locked{padding-bottom:20px}
 .head .go{display:none}
 #fab{display:block;position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:4;width:56px;height:56px;padding:0;border-radius:50%;font-size:30px;line-height:1;box-shadow:0 8px 20px #002d7255}
 body.locked #fab,#fab[hidden]{display:none!important}main{padding-bottom:90px}
-#noteForm,#linkForm,#memberForm{display:none}
-#noteForm.sheet,#linkForm.sheet,#memberForm.sheet:not([hidden]){display:flex;position:fixed;inset:auto 0 0 0;z-index:8;margin:0;max-height:85vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 0 0 100vmax #1b233366}
+#noteForm,#linkForm,#memberForm,#allowForm{display:none}
+#noteForm.sheet,#linkForm.sheet,#memberForm.sheet:not([hidden]),#allowForm.sheet{display:flex;position:fixed;inset:auto 0 0 0;z-index:8;margin:0;max-height:85vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 0 0 100vmax #1b233366}
 form.sheet input,form.sheet select,form.sheet .go{flex:1 1 100%;width:100%}form.sheet .sheetClose{display:block;flex:1;border:0;color:var(--sub)}
 dialog{width:100%;max-width:100%;margin:auto 0 0;max-height:88vh;border-radius:20px 20px 0 0}#detail,#ask{width:100%}
 }
@@ -335,8 +335,8 @@ nav{padding-top:0!important}nav button{border-radius:0;border-top:2px solid tran
   <h2>함께하는 사람</h2><div id="memberList" class="list"></div>
   <h2>추가한 사업</h2><div id="projectList" class="list"></div>
   <div id="access" hidden>
-    <h2>접속 허용 (관리자 전용)</h2>
-    <form id="allowForm"><input name="sid" class="wide" inputmode="numeric" pattern="[0-9]{4,12}" placeholder="학번" required><button class="go">접속 허용</button></form>
+    <h2>학번·이름 등록 (관리자 전용)</h2>
+    <form id="allowForm"><input name="sid" class="wide" inputmode="numeric" pattern="[0-9]{4,12}" placeholder="학번" required aria-label="학번"><input name="name" class="wide" placeholder="이름" required maxlength="10" aria-label="이름"><button class="go">학번·이름 등록</button></form>
     <div id="allowList" class="list"></div>
   </div>
 </section>
@@ -428,6 +428,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 const ymd = d => d.toLocaleDateString('sv-SE');
 let month = new Date(); month.setDate(1);
 let editing = null;
+let fixedName = '';
 let selDay = '';
 let store;
 
@@ -494,14 +495,20 @@ if (!firebaseConfig.apiKey) {
     for (const c in data) data[c] = [];
     isAdmin = !!user && user.email === ADMIN_EMAIL;
     allowed = [];
-    store.allow = email => F.setDoc(F.doc(db, 'allowed', email), { at: Date.now() }).catch(fail);
+    fixedName = '';
+    store.allow = (id, name) => F.setDoc(F.doc(db, 'allowed', id), { at: Date.now(), name }).catch(fail);
     store.deny = email => F.deleteDoc(F.doc(db, 'allowed', email)).catch(fail);
     if (ok) {
       stops = Object.keys(data).map(c => F.onSnapshot(F.collection(db, c), snap => {
         data[c] = snap.docs.map(d => ({ ...d.data(), id: d.id }));
         render();
       }, fail));
-      if (isAdmin) stops.push(F.onSnapshot(F.collection(db, 'allowed'), snap => { allowed = snap.docs.map(d => d.id); render(); }, fail));
+      if (isAdmin) stops.push(F.onSnapshot(F.collection(db, 'allowed'), snap => { allowed = snap.docs.map(d => ({ id: d.id, name: d.data().name || '' })); render(); }, fail));
+      if (sid) stops.push(F.onSnapshot(F.doc(db, 'allowed', sid), snap => {
+        fixedName = snap.data()?.name || '';
+        if (fixedName) myName = fixedName;
+        render();
+      }, e => console.error(e)));
     }
     render();
   });
@@ -528,6 +535,8 @@ function render() {
   const tasks = [...data.tasks].sort((a, b) => a.due.localeCompare(b.due));
   const me = myName;
   const names = data.members.map(m => m.name);
+  if (fixedName && !names.includes(fixedName)) names.push(fixedName);
+  $('#me').disabled = !!fixedName;
   $('#me').innerHTML = '<option value="">선택</option>' + names.map(n => `<option ${n === me ? 'selected' : ''}>${esc(n)}</option>`).join('');
   chips('#ownerChips', names, 'checkbox', 'owners', picked('#ownerChips'));
   chips('#classChips', names, 'radio', 'member', picked('#classChips').length ? picked('#classChips') : [me]);
@@ -606,9 +615,9 @@ function render() {
   fill('#classList', data.classes.filter(c => view.includes(c.member)).sort((a, b) => (a.member + '월화수목금'.indexOf(a.day) + a.start).localeCompare(b.member + '월화수목금'.indexOf(b.day) + b.start))
     .map(c => `<div class="row"><span><b>${esc(c.member)}</b> ${esc(c.day)} ${esc(c.start)}~${esc(c.end)}<br>${esc(c.title)}</span><button data-cls="${c.id}">수정</button><button data-del="classes:${c.id}">삭제</button></div>`).join(''), '등록된 시간이 없어요. 9시부터 24시 사이로 넣어 주세요.');
   fill('#memberList', data.members.map(m => `<div class="row"><span><b>${esc(m.name)}</b></span>${isAdmin ? `<button data-del="members:${m.id}">삭제</button>` : ''}</div>`).join(''), '함께할 사람을 추가해 주세요.');
-  $('#memberForm').hidden = !isAdmin;
+  $('#memberForm').hidden = !isAdmin || !!firebaseConfig.apiKey;
   $('#access').hidden = !(isAdmin && firebaseConfig.apiKey);
-  fill('#allowList', allowed.map(m => `<div class="row"><span><b>${esc(m)}</b></span><button data-deny="${esc(m)}">허용 해제</button></div>`).join(''), '아직 허용한 사람이 없어요.');
+  fill('#allowList', allowed.map(m => `<div class="row"><span><b>${esc(m.name || '이름 없음 (다시 등록해 주세요)')}</b> ${esc(m.id)}</span><button data-deny="${esc(m.id)}">허용 해제</button></div>`).join(''), '아직 허용한 사람이 없어요.');
   const t = data.tasks.find(x => x.id === current);
   $('#dTitle').textContent = t ? t.title : '삭제된 할 일';
   if (t) {
@@ -676,7 +685,7 @@ $('#grid').addEventListener('click', e => {
   render();
 });
 $('#agenda').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) openEvent(b.dataset.add); });
-const SHEETS = { notes: '#noteForm', links: '#linkForm', people: '#memberForm' };
+const SHEETS = { notes: '#noteForm', links: '#linkForm', people: firebaseConfig.apiKey ? '#allowForm' : '#memberForm' };
 for (const sel of Object.values(SHEETS)) {
   $(sel).insertAdjacentHTML('beforeend', '<button type="reset" class="sheetClose">닫기</button>');
   $(sel).addEventListener('reset', () => $(sel).classList.remove('sheet'));
@@ -971,7 +980,11 @@ $('#meetForm').onsubmit = e => {
 };
 $('#allowForm').onsubmit = e => {
   e.preventDefault();
-  store.allow(e.target.elements.sid.value.trim());
+  const sid = e.target.elements.sid.value.trim(), name = e.target.elements.name.value.trim();
+  if (!sid || !name) return;
+  if (allowed.some(a => a.name === name && a.id !== sid)) return notice('같은 이름이 있어요. 구분할 수 있게 적어 주세요.');
+  store.allow(sid, name);
+  if (!data.members.some(m => m.name === name)) store.add('members', { name });
   e.target.reset();
 };
 $('#me').onchange = () => { myName = $('#me').value; try { localStorage.setItem('myName', myName); } catch {} render(); };
