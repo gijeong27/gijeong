@@ -481,6 +481,52 @@ body:has(#mine:not([hidden])) .who select{border-color:transparent}
 /* 숫자 카드: 파란 배경에 살짝 걸치기 */
 #mine #stats{position:relative;z-index:2;margin:-30px 0 0;padding:14px 4px;border:0;border-radius:18px;box-shadow:0 10px 28px #16294a1f}
 }
+/* 회의록: 버튼을 눌렀을 때만 입력창 */
+#newNote{display:inline-block}
+#timeEmpty{padding:32px 18px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+#timeEmpty b{display:block;font-size:16px}#timeEmpty p{margin:6px 0 16px;font-size:13px;color:var(--sub)}
+#timeEmpty[hidden]{display:none}
+@media(min-width:761px){
+#noteForm:not(.sheet){display:none}#noteForm .sheetClose{display:inline-block}
+/* 이 달의 일정: 날짜 카드 */
+#eventList{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;padding:0;border:0;background:none}
+#eventList .row{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+#eventList .pcOnly{display:none}
+#eventList .row span.mo.evm{display:flex;flex:1;min-width:0;align-items:center;gap:14px}
+#eventList .evm em{flex:none;width:52px;padding:5px 0;border-radius:var(--rs);background:var(--tint);color:var(--deep);font-style:normal;font-weight:700;font-size:20px;line-height:1.2;text-align:center}
+#eventList .evm em small{display:block;font-size:11px;font-weight:500;color:var(--sub)}
+#eventList .evm>span{flex:1;min-width:0}#eventList .evm small{display:block;font-size:12px;color:var(--sub)}
+}
+/* 모바일: 모든 탭을 홈 화면 기준으로 통일 */
+@media(max-width:760px){
+:root{--deep:#2b4975;--tint:#e9eef7;--paper:#f4f6f9;--r:16px;--rs:10px;--shadow:0 4px 16px #16294a12}
+header{background:#213a61;border-color:transparent;color:#fff}
+#fab{background:#fff;color:#213a61;box-shadow:none}
+.who select,.who button{border-color:transparent}
+#newNote{display:none}
+main>section:not(#mine)>.head{display:block;position:relative;overflow:hidden;margin:-14px -14px 16px;padding:18px 20px 24px;border:0;border-radius:0 0 28px 28px;background:linear-gradient(170deg,#213a61 0%,#33558a 100%);color:#fff}
+main>section:not(#mine)>.head::after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;background:var(--logo) center/contain no-repeat;filter:grayscale(1) invert(1);mix-blend-mode:screen;opacity:.13;pointer-events:none}
+main>section:not(#mine)>.head h1.page{margin:0;font-size:26px;color:#fff}
+main>section:not(#mine)>.head p{display:block;margin:6px 0 0;font-size:13px;color:#c3d0e8}
+.table,.list .row,.ev,#agenda button,.empty,.table .empty,.list .empty,.shop,.cal,.week,#timeEmpty,.mo.filters select{border:0;border-radius:16px;box-shadow:var(--shadow)}
+#agenda button.go{box-shadow:none}
+#prev,#next{border-radius:50%;box-shadow:var(--shadow)}
+.chips span,.list .row>button{border-radius:99px}
+#modeChips{border-radius:14px}#modeChips span{border-radius:10px}
+/* 상태 배지 */
+.table .row.task[data-s] select{min-height:30px;padding:4px 11px;border-radius:99px;background:#eef0f4;color:#5b6478;font-weight:600;font-size:16px;text-align:center;text-align-last:center}
+.table .row.task[data-s="진행 중"] select{background:#e3ecfb;color:#1f4a8f}
+.table .row.task[data-s="검토 요청"] select{background:#eee9f8;color:#5d4a8a}
+.table .row.task[data-s="도움 필요"] select{background:#fbf0d5;color:#80590c}
+.table .row.task[data-s="완료"] select{background:#e4f3e9;color:#276b41}
+/* 하단 메뉴: 상단과 같은 남색 */
+nav{background:#213a61;border:0;border-radius:22px 22px 0 0;box-shadow:0 -6px 20px #16294a33}
+nav button,nav .more{color:#b4c2dc}
+nav button[aria-selected=true],nav .more.on{color:#f1d28a;font-weight:700}
+nav button[aria-selected=true] svg,nav .more.on svg{background:#ffffff1f}
+nav .extra{background:#ffffff14}
+nav button.unread::after{background:#ff9d92}
+}
 </style>
 </head>
 <body>
@@ -528,7 +574,7 @@ body:has(#mine:not([hidden])) .who select{border-color:transparent}
 </section>
 
 <section id="notes" hidden>
-  <div class="head"><div><h1 class="page">회의록</h1><p>안건과 결정사항을 남기고 할 일로 이어가요.</p></div></div>
+  <div class="head"><div><h1 class="page">회의록</h1><p>안건과 결정사항을 남기고 할 일로 이어가요.</p></div><button type="button" class="go" id="newNote">+ 회의록 쓰기</button></div>
   <form id="noteForm">
     <input name="title" class="wide" placeholder="회의 이름" required>
     <input name="date" type="date" required aria-label="회의 날짜">
@@ -545,6 +591,7 @@ body:has(#mine:not([hidden])) .who select{border-color:transparent}
   </div>
   <h2>누구 시간표를 볼까요?</h2><div class="chips" id="viewChips"></div>
   <p id="missing"></p>
+  <div id="timeEmpty" hidden><b>아직 등록한 시간표가 없어요</b><p>수업이나 알바 시간을 넣으면 모두 비는 시간을 찾아 드려요.</p><button type="button" class="go" id="emptyAdd">+ 내 시간표 넣기</button></div>
   <div class="week" id="week"></div>
   <h2>등록한 시간</h2><div id="classList" class="list"></div>
 </section>
@@ -821,6 +868,10 @@ function render() {
   chips('#viewChips', names, 'checkbox', 'view', view);
   const empty = view.filter(n => !data.classes.some(c => c.member === n));
   $('#missing').textContent = empty.length ? `아직 시간표를 안 넣은 사람: ${empty.join(', ')} (지금은 종일 비는 것으로 계산돼요)` : '';
+  const noTimes = view.length > 0 && empty.length === view.length;
+  $('#timeEmpty').hidden = !noTimes;
+  $('#week').style.display = noTimes ? 'none' : '';
+  $('#missing').hidden = noTimes;
   const soon = ymd(new Date(Date.now() + 3 * 864e5));
   const my = tasks.filter(t => owners(t).includes(me));
   const help = tasks.filter(t => t.status === '도움 필요' && !owners(t).includes(me));
@@ -975,6 +1026,8 @@ for (const sel of Object.values(SHEETS)) {
   $(sel).insertAdjacentHTML('beforeend', '<button type="reset" class="sheetClose">닫기</button>');
   $(sel).addEventListener('reset', () => $(sel).classList.remove('sheet'));
 }
+$('#newNote').onclick = () => { $('#noteForm').classList.add('sheet'); $('#noteForm').elements.title.focus(); };
+$('#emptyAdd').onclick = () => $('#newClass').click();
 const currentTab = () => document.querySelector('nav button[aria-selected="true"]').dataset.tab;
 $('#fab').onclick = () => {
   const tab = currentTab();
