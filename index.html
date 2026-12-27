@@ -562,7 +562,7 @@ header .logos{cursor:pointer;user-select:none;-webkit-user-select:none;touch-act
 #chatBox{margin:18px 0}
 #chatBox summary{cursor:pointer;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600}
 #chatBox[open] summary{margin-bottom:8px}
-#chatBox.unread summary::after{content:" ● 새 메시지";color:#d64545;font-size:12px}
+#chatBox.unread summary::after{content:"새 메시지";margin-left:8px;color:#d64545;font-size:12px}
 #chatBox .chat{height:min(360px,50vh);height:min(360px,50dvh)}
 #memberList .row .who-btn{display:block!important;flex:1;min-width:0;text-align:left;border:0;background:none;padding:4px 0;font-weight:600;color:inherit;cursor:pointer}
 #memberList .treatPick{display:flex;flex:none;gap:8px;padding:4px 0 10px}
@@ -631,6 +631,62 @@ html.dark body.locked #gate,html.dark body.locked{background:var(--card)}html.da
 body.member #mHead small{display:flex;align-items:center;flex-wrap:wrap}
 #mHead .pinMini{margin-left:auto;padding:0;border:0;background:none;color:inherit;font-size:12px;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){body.member .who #pinBtn{display:none!important}}
+/* 세부 다듬기 */
+body{font-variant-numeric:tabular-nums}
+::selection{background:#f1d28a;color:#1b2333}
+input[type=checkbox]{accent-color:var(--deep);width:16px;height:16px;vertical-align:-3px}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--deep);box-shadow:0 0 0 3px color-mix(in srgb,var(--deep) 18%,transparent)}
+button:not(:disabled):active{transform:scale(.97)}
+.row.task .due.soon{color:#a86a0c;font-weight:700}.row.task.late .due{color:var(--berry)}
+.empty,.table .empty,.list .empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:13px;border:0}
+.empty::before{content:"";width:28px;height:28px;background:currentColor;opacity:.4;-webkit-mask:var(--cup) center/contain no-repeat;mask:var(--cup) center/contain no-repeat}
+:root{--cup:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3'/%3E%3C/svg%3E")}
+.toast{background:#263349;box-shadow:0 8px 24px #0004}.toast.err{background:var(--berry)}
+dialog[open]{animation:pop .16s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+#chatLog{scrollbar-width:thin}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}button:active{transform:none!important}}
+@media(min-width:761px){
+  nav #themeBtn{margin-top:10px}
+  .row.task,.ev{transition:background-color .15s}
+}
+html.dark .row.task .due.soon{color:#f1c56b}
+@media(max-width:760px){html.dark .row.task .proj{background:none!important}}
+/* 직접 그린 아이콘 */
+.ico{width:1.15em;height:1.15em;flex:none;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.egg.food{color:#c97a2b}
+/* 빈 화면: 연세대 로고 */
+.empty::before{width:46px;height:46px;background:var(--yonsei) center/contain no-repeat;-webkit-mask:none;mask:none;opacity:.32;filter:grayscale(.4);border-radius:50%}
+/* 다크 모드: 한 가지 바탕 위에 선으로 구분 */
+:root.dark{--paper:#15181e;--card:#1c2028;--soft:#252a34;--line:#2e3440;--ink:#e6e8ee;--sub:#989fad;--deep:#5272ad;--tint:#262e40;--shadow:none}
+html.dark header,html.dark body:has(#mine:not([hidden])) header{background:var(--paper);color:var(--ink);border-color:var(--line)}
+html.dark .top,html.dark #mine .top,html.dark main>section:not(#mine)>.head{background:transparent;color:var(--ink);box-shadow:none}
+html.dark .top{border:1px solid var(--line)}
+html.dark .top::after{opacity:.05}
+html.dark #stats,html.dark #mine #stats{background:var(--card);border:1px solid var(--line);box-shadow:none}
+html.dark #stats div{background:transparent}
+html.dark #stats div:not(:first-child){border-color:var(--line)}
+html.dark .table,html.dark .list .row,html.dark .ev,html.dark .empty,html.dark .table .empty,html.dark .list .empty,html.dark .shop,html.dark .cal,html.dark .week,html.dark #agenda button,html.dark #timeEmpty,html.dark #chatBox summary{border:1px solid var(--line);box-shadow:none}
+html.dark .table .empty{border:0}
+html.dark nav{background:var(--card);border-top:1px solid var(--line);box-shadow:none}
+html.dark nav .extra{background:var(--soft)}
+html.dark .empty::before{opacity:.45}
+@media(min-width:761px){html.dark header{background:var(--card)!important}html.dark .top{background:var(--card)}html.dark #stats,html.dark #mine #stats{border:0;background:transparent}html.dark #stats div{background:var(--card)}}
+@media(max-width:760px){
+  html.dark #mine .top{border:0;border-bottom:1px solid var(--line);border-radius:0}
+  html.dark #stats,html.dark #mine #stats{margin-top:14px}
+  html.dark nav{border-radius:0}
+  html.dark main>section:not(#mine)>.head{border-bottom:1px solid var(--line);border-radius:0}
+}
+#memberList .row .who-btn,#memberList .row span b{font-size:15px}
+@media(max-width:760px){html.dark #mine .top{padding-bottom:18px;margin-bottom:0}}
+/* 화면 모드: 작은 아이콘 하나 */
+header #themeBtn{position:absolute;top:24px;right:10px;width:30px;height:30px;padding:0;display:grid;place-items:center;border:0;background:none;color:inherit;font-size:15px;opacity:.7;border-radius:50%}
+header #themeBtn:hover{opacity:1;background:#8884}
+@media(max-width:760px){
+  header #themeBtn{position:static;flex:none;margin-left:auto;margin-right:-4px}
+  header .who,body.member header .who{margin-left:0}
+}
 </style>
 </head>
 <body>
@@ -647,9 +703,9 @@ body.member #mHead small{display:flex;align-items:center;flex-wrap:wrap}
   <button data-tab="times">시간표</button>
   <button class="extra" data-tab="links">자료</button>
   <button class="extra" data-tab="people">사람</button>
-  <button type="button" class="extra" id="themeBtn" data-icon="theme" aria-pressed="false">다크 모드</button>
   <button type="button" class="more" id="more" aria-expanded="false">더보기</button>
 </nav>
+  <button type="button" id="themeBtn" aria-label="다크 모드로 바꾸기"></button>
   <div class="who">
     <label>내 이름 <select id="me"></select></label>
     <span id="whoName" hidden></span>
@@ -665,7 +721,7 @@ body.member #mHead small{display:flex;align-items:center;flex-wrap:wrap}
 
 
 
-<section id="mine"><div class="top"><div><div class="mo" id="mHead"></div><small id="todayText"></small><h1 class="page" id="hello"></h1><p id="summary"></p></div><div id="dday"></div><div id="strip" aria-label="이번 주 일정"></div><div class="key"><span><i></i>회의</span><span><i class="행사"></i>행사</span><span><i class="마감"></i>내 마감·시험</span></div></div><div id="stats"></div><button type="button" id="homeNotice" hidden></button><div id="bdayCards"></div><p id="nightNote" hidden>🌙 아직 안 자요? 할 일은 내일의 내가 할게요</p><div class="cols"><div class="mainCol"><h2>지연·마감 임박 (3일 이내)</h2><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="urgent" class="table"></div><h2>내가 맡은 다른 일</h2><p><label><input type="checkbox" class="hideDone"> 완료한 일 숨기기</label></p><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="myList" class="table"></div><div id="helpBox" hidden><h2>도움이 필요한 팀원</h2><div id="helpList" class="table"></div></div></div><aside><h2>다가오는 일정</h2><div id="upcoming"></div></aside></div></section>
+<section id="mine"><div class="top"><div><div class="mo" id="mHead"></div><small id="todayText"></small><h1 class="page" id="hello"></h1><p id="summary"></p></div><div id="dday"></div><div id="strip" aria-label="이번 주 일정"></div><div class="key"><span><i></i>회의</span><span><i class="행사"></i>행사</span><span><i class="마감"></i>내 마감·시험</span></div></div><div id="stats"></div><button type="button" id="homeNotice" hidden></button><div id="bdayCards"></div><p id="nightNote" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg> 아직 안 자요? 할 일은 내일의 내가 할게요</p><div class="cols"><div class="mainCol"><h2>지연·마감 임박 (3일 이내)</h2><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="urgent" class="table"></div><h2>내가 맡은 다른 일</h2><p><label><input type="checkbox" class="hideDone"> 완료한 일 숨기기</label></p><div class="thead"><span>할 일</span><span>사업</span><span>담당</span><span>마감</span><span>상태</span></div><div id="myList" class="table"></div><div id="helpBox" hidden><h2>도움이 필요한 팀원</h2><div id="helpList" class="table"></div></div></div><aside><h2>다가오는 일정</h2><div id="upcoming"></div></aside></div></section>
 
 <section id="tasks" hidden>
   <div class="head"><div><h1 class="page">전체 할 일</h1><p>사업별 진행률과 모든 할 일을 한눈에 봐요.</p></div><button type="button" class="go" id="newTask">+ 할 일 추가</button></div>
@@ -726,7 +782,7 @@ body.member #mHead small{display:flex;align-items:center;flex-wrap:wrap}
     <form id="bdayForm"><select name="name" class="wide" required aria-label="이름"></select><input name="month" type="number" min="1" max="12" placeholder="월" required aria-label="월"><input name="day" type="number" min="1" max="31" placeholder="일" required aria-label="일"><button class="go">생일 저장</button></form>
     <div id="bdayList" class="list"></div>
   </div>
-  <details id="chatBox"><summary>💬 단체 채팅</summary>
+  <details id="chatBox"><summary><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/></svg> 단체 채팅</summary>
   <div class="chat"><div id="pinBar" hidden></div><div id="chatLog" aria-live="polite"></div>
     <form id="chatForm"><input name="text" placeholder="메시지 보내기" maxlength="500" autocomplete="off" required aria-label="메시지"><button class="go">보내기</button></form></div></details>
   <form id="memberForm"><input name="name" class="wide" placeholder="이름" required maxlength="10"><button class="go">사람 추가</button></form>
@@ -752,7 +808,7 @@ body.member #mHead small{display:flex;align-items:center;flex-wrap:wrap}
   <button type="button" class="x" id="eventClose" aria-label="닫기">×</button>
 </dialog>
 <dialog id="noticeDialog">
-  <h2>📢 공지</h2>
+  <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l9 5V5l-9 5zM7 14l1 6h3l-1-5M19 9a4 4 0 0 1 0 6"/></svg> 공지</h2>
   <div id="noticeBody"></div>
   <div class="actions"><button type="button" class="go" id="noticeOk">확인했어요</button></div>
 </dialog>
@@ -809,6 +865,10 @@ const ADMIN_EMAIL = "dmlrhdrlwjd@gmail.com";  // 관리자 Gmail (소문자)
 // ▲▲ 비워 두면 '연습 모드'(이 브라우저에만 저장)로 동작합니다 ▲▲
 
 const $ = s => document.querySelector(s);
+const PATHS = {chat: 'M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5',horn: 'M4 10v4h3l9 5V5l-9 5zM7 14l1 6h3l-1-5M19 9a4 4 0 0 1 0 6',moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',cake: 'M4 20h16M5 20v-7h14v7M5 16c2 2 3-1 5 0s3 1 4 0 3 1 5-1M12 13V9M12 4c2 2 1 3 0 3s-2-1 0-3z',rice: 'M3 12h18a9 8 0 0 1-18 0zM6 12a6 5 0 0 1 12 0M10 20h4',cup: 'M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3',like: 'M7 11v9H4v-9zM7 11l4-8c2 0 3 1 2.5 3L13 9h6a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 17.7 20H7',check: 'M5 12.5l4.5 4.5L19 7',pin: 'M9 3h6l-1 6 4 4H6l4-4zM12 13v8',smile: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 14c2 3 6 3 8 0M9 9h.01M15 9h.01',later: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2'};
+const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
+// 빈 화면에 쓸 연세대 로고
+document.documentElement.style.setProperty('--yonsei', `url("${$('header .logos img').src}")`);
 const data = { tasks: [], events: [], notes: [], members: [], classes: [], checks: [], comments: [], links: [], projects: [], chats: [], notices: [], noticeReads: [], birthdays: [], wishes: [] };
 const BASE = ['축제', '간식행사', '설문조사', '간담회', '홍보', '정기회의'];
 let slotRange = [], slotDay = 0, isAdmin = !firebaseConfig.apiKey, allowed = [], pinned = new Set();
@@ -846,7 +906,7 @@ let allEvents = false;
 let mySid = '';
 let myPin = '';
 let treatTo = '';
-const ANSWERS = { yes: '좋아 👌', later: '다음에 🙏' };
+const ANSWERS = { yes: `${ico('smile')} 좋아`, later: `${ico('later')} 다음에` };
 // 등록한 시간표로 지금 상태 계산 (시간표가 없으면 표시하지 않음)
 const busyTag = name => {
   const mine = data.classes.filter(c => c.member === name);
@@ -859,8 +919,8 @@ let selDay = '';
 let store;
 
 let toastTimer;
-const toast = text => { const el = $('#toast'); el.textContent = text; $('#status').textContent = text; try { el.hidePopover(); el.showPopover(); } catch {} clearTimeout(toastTimer); toastTimer = setTimeout(() => { try { el.hidePopover(); } catch {} }, 6000); };
-const fail = e => { console.error(e); toast('저장/불러오기 실패: 권한이나 인터넷 연결을 확인하세요.'); };
+const toast = (text, error) => { const el = $('#toast'); el.classList.toggle('err', !!error); el.textContent = text; $('#status').textContent = text; try { el.hidePopover(); el.showPopover(); } catch {} clearTimeout(toastTimer); toastTimer = setTimeout(() => { try { el.hidePopover(); } catch {} }, 6000); };
+const fail = e => { console.error(e); toast('저장/불러오기 실패: 권한이나 인터넷 연결을 확인하세요.', true); };
 
 if (!firebaseConfig.apiKey) {
   try { Object.assign(data, JSON.parse(localStorage.getItem('planning') || '{}')); } catch {}
@@ -973,13 +1033,18 @@ const projectColor = name => {
   const extra = [...new Set([...data.projects, ...data.tasks.map(t => ({ name: t.project })), ...data.links.map(l => ({ name: l.project }))].map(x => x.name))].filter(n => !BASE.includes(n)).sort();
   return PALETTE[Math.max(0, [...BASE, ...extra].indexOf(name)) % PALETTE.length];
 };
+function dueLabel(due) {
+  const gap = Math.round((new Date(due + 'T00:00') - new Date(ymd(new Date()) + 'T00:00')) / 864e5);
+  const text = gap < 0 ? `${-gap}일 지남` : gap === 0 ? '오늘' : gap === 1 ? '내일' : gap <= 3 ? `${gap}일 남음` : due.slice(5).replace('-', '/');
+  return { text, soon: gap >= 0 && gap <= 3 };
+}
 function taskRow(t) {
   const late = t.status !== '완료' && t.due < ymd(new Date());
   const checks = data.checks.filter(c => c.taskId === t.id), n = data.comments.filter(c => c.taskId === t.id).length;
   return `<div data-s="${esc(t.status)}" style="--c:${projectColor(t.project)}" class="row task ${late ? 'late' : ''} ${t.status === '완료' ? 'done' : ''}">
     <button class="name" data-open="${t.id}"><b>${esc(t.title)}</b>${t.priority === '높음' ? '<em class="high">높음</em>' : ''}${checks.length ? `<em>${checks.filter(c => c.done).length}/${checks.length}</em>` : ''}${n ? `<em>댓글 ${n}</em>` : ''}</button>
     <span><i class="tag proj" style="--c:${projectColor(t.project)}">${esc(t.project)}</i></span><span>${esc(owners(t).join(', '))}</span>
-    <span class="due">${esc(t.due.slice(5).replace('-', '/'))}${late ? ' 지연' : ''}</span>
+    <span class="due ${t.status !== '완료' && dueLabel(t.due).soon ? 'soon' : ''}" title="${esc(t.due)}">${esc(t.status === '완료' ? t.due.slice(5).replace('-', '/') : dueLabel(t.due).text)}</span>
     <select data-status="${t.id}" aria-label="상태">${STATUS.map(x => `<option ${x === t.status ? 'selected' : ''}>${x}</option>`).join('')}</select></div>`;
 }
 const fill = (sel, html, empty) => $(sel).innerHTML = html || `<div class="empty">${empty}</div>`;
@@ -992,7 +1057,7 @@ function renderBirthdays() {
   const box = $('#bdayCards'), key = today.map(b => b.name).join('|') + '/' + myName;
   if (box.dataset.key !== key) {
     box.dataset.key = key;
-    box.innerHTML = today.map(b => `<div class="bday" data-to="${esc(b.name)}"><h2>🎂 ${b.name === myName ? `${esc(b.name)}님, 생일 축하해요!` : `오늘은 ${esc(b.name)}님 생일이에요`}</h2><div class="wishes"></div>${b.name === myName ? '' : '<form><input name="text" maxlength="100" placeholder="축하 한마디" autocomplete="off" required aria-label="축하 한마디"><button class="go">남기기</button></form>'}</div>`).join('');
+    box.innerHTML = today.map(b => `<div class="bday" data-to="${esc(b.name)}"><h2>${ico('cake')} ${b.name === myName ? `${esc(b.name)}님, 생일 축하해요!` : `오늘은 ${esc(b.name)}님 생일이에요`}</h2><div class="wishes"></div>${b.name === myName ? '' : '<form><input name="text" maxlength="100" placeholder="축하 한마디" autocomplete="off" required aria-label="축하 한마디"><button class="go">남기기</button></form>'}</div>`).join('');
   }
   box.querySelectorAll('.bday').forEach(card => {
     const list = data.wishes.filter(w => w.to === card.dataset.to && w.year === year).sort((a, b) => a.at - b.at);
@@ -1017,13 +1082,13 @@ function renderChat() {
     const reply = !treat ? '' : `${c.answer ? `<div class="result">${esc(target)}: ${ANSWERS[c.answer] || ''}</div>` : ''}${target === myName ? `<div class="reply">${Object.entries(ANSWERS).map(([k, label]) => `<button type="button" data-answer="${k}" data-id="${c.id}">${label}</button>`).join('')}</div>` : ''}`;
     const acts = ['👍', '✅'].map(mark => {
       const names = Object.entries(c.reactions || {}).filter(([, v]) => v === mark).map(([n]) => n);
-      return `<button type="button" data-react="${mark}" data-id="${c.id}" aria-pressed="${names.includes(myName)}">${mark}${names.length ? ' ' + esc(names.join('·')) : ''}</button>`;
-    }).join('') + `<button type="button" data-fix="${c.id}">${c.pinned ? '고정 해제' : '📌 고정'}</button>`;
-    return `${head}<div class="msg ${treat ? 'treat' : mine ? 'mine' : ''}">${mine && !treat ? '' : `<b>${esc(c.who)}</b>`}<span>${esc(c.text)}</span>${reply}<div class="acts">${acts}</div><small>${d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}${mine || isAdmin ? ` <button type="button" data-del="chats:${c.id}">삭제</button>` : ''}</small></div>`;
+      return `<button type="button" data-react="${mark}" data-id="${c.id}" aria-label="${mark === '👍' ? '좋아요' : '확인'}" aria-pressed="${names.includes(myName)}">${ico(mark === '👍' ? 'like' : 'check')}${names.length ? ' ' + esc(names.join('·')) : ''}</button>`;
+    }).join('') + `<button type="button" data-fix="${c.id}">${c.pinned ? '고정 해제' : `${ico('pin')} 고정`}</button>`;
+    return `${head}<div class="msg ${treat ? 'treat' : mine ? 'mine' : ''}">${mine && !treat ? '' : `<b>${esc(c.who)}</b>`}<span>${treat ? ico(c.text.startsWith('☕') ? 'cup' : 'rice') + ' ' : ''}${esc(treat ? c.text.slice(c.text.indexOf(' ') + 1) : c.text)}</span>${reply}<div class="acts">${acts}</div><small>${d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}${mine || isAdmin ? ` <button type="button" data-del="chats:${c.id}">삭제</button>` : ''}</small></div>`;
   }).join('') || '<p class="chatDay">첫 메시지를 남겨 보세요.</p>';
   const pinnedChats = data.chats.filter(c => c.pinned).sort((a, b) => b.at - a.at);
   $('#pinBar').hidden = !pinnedChats.length;
-  $('#pinBar').innerHTML = pinnedChats.map(c => `<div><span>📌 <b>${esc(c.who)}</b> ${esc(c.text)}</span><button type="button" data-fix="${c.id}">해제</button></div>`).join('');
+  $('#pinBar').innerHTML = pinnedChats.map(c => `<div><span>${ico('pin')} <b>${esc(c.who)}</b> ${esc(c.text.replace(/^(🍚|☕) /, ''))}</span><button type="button" data-fix="${c.id}">해제</button></div>`).join('');
   if (log.innerHTML !== html) { log.innerHTML = html; if (atBottom) log.scrollTop = log.scrollHeight; }
   markChat(list.at(-1)?.at || 0);
 }
@@ -1072,7 +1137,7 @@ function renderNotices() {
     return `<div class="row"><span><pre>${esc(n.text)}</pre><small>${noticeDate(n.at)}</small><small class="reads"><b>확인 ${done.length}</b> ${names(done)}</small><small class="reads wait"><b>미확인 ${wait.length}</b> ${names(wait)}</small></span><button data-del="notices:${esc(n.id)}">삭제</button></div>`;
   }).join('');
   $('#homeNotice').hidden = !list.length;
-  $('#homeNotice').innerHTML = list.length ? `<b>📢 공지</b><span>${esc(list[0].text)}</span><i>›</i>` : '';
+  $('#homeNotice').innerHTML = list.length ? `<b>${ico('horn')} 공지</b><span>${esc(list[0].text)}</span><i>›</i>` : '';
   const box = $('#noticeDialog');
   if ($('main').hidden) { if (box.open) box.close(); return; }
   const seen = Math.max(readSeen(), noticeLater), fresh = list.filter(n => n.at > seen);
@@ -1188,7 +1253,7 @@ function render() {
   const myCount = data.classes.filter(c => me && c.member === me).length;
   $('#clearMine').hidden = !myCount; $('#clearMine').textContent = `내 시간표 전체 삭제 (${myCount}개)`;
   $('#clearAll').hidden = !isAdmin || !data.classes.length; $('#clearAll').textContent = `모두의 시간표 삭제 (${data.classes.length}개)`;
-  fill('#memberList', data.members.map(m => `<div class="row">${m.name === myName ? `<span><b>${esc(m.name)}</b>${busyTag(m.name)}</span>` : `<button type="button" class="who-btn" data-who="${esc(m.name)}" aria-expanded="${treatTo === m.name}">${esc(m.name)}${busyTag(m.name)}</button>`}${isAdmin ? `<button data-del="members:${m.id}">삭제</button>` : ''}</div>${treatTo === m.name && m.name !== myName ? '<div class="treatPick"><button type="button" data-treat="밥">🍚 밥 사주세요</button><button type="button" data-treat="커피">☕ 커피 사주세요</button></div>' : ''}`).join(''), '함께할 사람을 추가해 주세요.');
+  fill('#memberList', data.members.map(m => `<div class="row">${m.name === myName ? `<span><b>${esc(m.name)}</b>${busyTag(m.name)}</span>` : `<button type="button" class="who-btn" data-who="${esc(m.name)}" aria-expanded="${treatTo === m.name}">${esc(m.name)}${busyTag(m.name)}</button>`}${isAdmin ? `<button data-del="members:${m.id}">삭제</button>` : ''}</div>${treatTo === m.name && m.name !== myName ? `<div class="treatPick"><button type="button" data-treat="밥">${ico('rice')} 밥 사주세요</button><button type="button" data-treat="커피">${ico('cup')} 커피 사주세요</button></div>` : ''}`).join(''), '함께할 사람을 추가해 주세요.');
   $('#memberForm').hidden = !isAdmin || !!firebaseConfig.apiKey;
   $('#access').hidden = !(isAdmin && firebaseConfig.apiKey);
   fill('#allowList', allowed.map(m => `<div class="row"><span><b>${esc(m.name || '이름 없음 (다시 등록해 주세요)')}</b> ${esc(m.id)}${pinned.has(m.id) ? '' : ' · PIN 미설정 (다시 등록해 주세요)'}</span><button data-deny="${esc(m.id)}">허용 해제</button></div>`).join(''), '아직 허용한 사람이 없어요.');
@@ -1256,8 +1321,9 @@ document.querySelectorAll('nav button').forEach(b => b.insertAdjacentHTML('after
 const setTheme = dark => {
   document.documentElement.classList.toggle('dark', dark);
   const b = $('#themeBtn');
-  b.setAttribute('aria-pressed', dark);
-  b.lastChild.textContent = dark ? '라이트 모드' : '다크 모드';
+  b.setAttribute('aria-label', dark ? '라이트 모드로 바꾸기' : '다크 모드로 바꾸기');
+  b.title = b.getAttribute('aria-label');
+  b.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${dark ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5' : ICONS.theme}"/></svg>`;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#12151c' : '#213a61');
 };
 let darkSaved = false;
@@ -1747,7 +1813,7 @@ const tone = (from, to, start, len, type = 'sine', vol = .12) => {
 };
 const sprite = (cls, text, style) => {
   const el = document.createElement('span');
-  el.className = 'egg ' + cls; el.textContent = text; el.style.cssText = style;
+  el.className = 'egg ' + cls; el.innerHTML = text; el.style.cssText = style;
   el.setAttribute('aria-hidden', 'true');
   document.body.append(el);
   el.addEventListener('animationend', () => el.remove());
@@ -1760,7 +1826,7 @@ $('header .logos').addEventListener('click', () => {
   lastTap = now;
   if (taps < 5) return;
   taps = 0;
-  sprite('eagle', '🦅', '');
+  sprite('eagle', '<svg viewBox="0 0 64 40" width="1.6em" height="1em"><path fill="#213a61" d="M32 14C24 4 12 2 1 6c8 2 10 5 12 8 5-1 9 1 12 5l-3 12 10-6 10 6-3-12c3-4 7-6 12-5 2-3 4-6 12-8-11-4-23-2-31 8z"/><circle cx="32" cy="14" r="5" fill="#fff" stroke="#213a61" stroke-width="2"/><path fill="#c99a3b" d="M30 16h4l-2 4z"/></svg>', '');
   tone(2600, 1300, 0, .55, 'sawtooth', .07);
   tone(2400, 1100, .65, .7, 'sawtooth', .06);
 });
@@ -1778,7 +1844,7 @@ document.addEventListener('click', () => {
 // 5) 채팅에 '야식': 음식 비
 $('#chatForm').addEventListener('submit', e => {
   if (!myName || !e.target.elements.text.value.includes('야식')) return;
-  for (let i = 0; i < 28; i++) sprite('food', ['🍗', '🍕', '🍜', '🍔', '🌭'][i % 5], `left:${Math.random() * 92}vw;animation-delay:${Math.random() * 1.2}s`);
+  for (let i = 0; i < 28; i++) sprite('food', ['M14 4a6 6 0 0 1 2 11c-2 1-4 0-6 2l-3-3c2-2 1-4 2-6a6 6 0 0 1 5-4zM7 14l-3 3a2 2 0 1 0 1 3 2 2 0 1 0 3 1l2-4', 'M4 6c5-3 11-3 16 0L12 21zM5 8.5c4-2 10-2 14 0M10 11h.01M14 12h.01', 'M3 11h18a9 8 0 0 1-18 0zM8 11V4M12 11V5M5 6l15-3', 'M4 10a8 6 0 0 1 16 0zM3 13.5h18M5 17h14a2 3 0 0 1-2 3H7a2 3 0 0 1-2-3z', 'M4 15l11-11a3.5 3.5 0 0 1 5 5L9 20a3.5 3.5 0 0 1-5-5zM7 17c0-3 3-1 3-4s3-1 3-4 3-1 4-3'].map(d => `<svg class="ico" viewBox="0 0 24 24"><path d="${d}"/></svg>`)[i % 5], `left:${Math.random() * 92}vw;animation-delay:${Math.random() * 1.2}s`);
   [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, f, i * .11, .16, 'triangle'));
 }, true);
 </script>
