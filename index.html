@@ -496,6 +496,7 @@ if (!firebaseConfig.apiKey) {
     isAdmin = !!user && user.email === ADMIN_EMAIL;
     allowed = [];
     fixedName = '';
+    if (sid) myName = '';
     store.allow = (id, name) => F.setDoc(F.doc(db, 'allowed', id), { at: Date.now(), name }).catch(fail);
     store.deny = email => F.deleteDoc(F.doc(db, 'allowed', email)).catch(fail);
     if (ok) {
@@ -537,6 +538,8 @@ function render() {
   const names = data.members.map(m => m.name);
   if (fixedName && !names.includes(fixedName)) names.push(fixedName);
   $('#me').disabled = !!fixedName;
+  const memberLogin = !!firebaseConfig.apiKey && !isAdmin;
+  $('#me').closest('label').hidden = memberLogin;
   $('#me').innerHTML = '<option value="">선택</option>' + names.map(n => `<option ${n === me ? 'selected' : ''}>${esc(n)}</option>`).join('');
   chips('#ownerChips', names, 'checkbox', 'owners', picked('#ownerChips'));
   chips('#classChips', names, 'radio', 'member', picked('#classChips').length ? picked('#classChips') : [me]);
@@ -550,7 +553,7 @@ function render() {
   $('#helpBox').hidden = !help.length;
   $('#helpList').innerHTML = help.map(taskRow).join('');
   fill('#urgent', my.filter(t => t.status !== '완료' && t.due <= soon).map(taskRow).join(''), '3일 안에 마감하는 일이 없어요.');
-  fill('#myList', tasks.filter(t => owners(t).includes(me) && shownTask(t) && !(t.status !== '완료' && t.due <= soon)).map(taskRow).join(''), me ? '그 밖에 맡은 일이 없어요.' : names.length || isAdmin ? '‘내 이름’을 고르면 내 할 일이 보여요.' : '관리자에게 사람 추가를 요청해 주세요.');
+  fill('#myList', tasks.filter(t => owners(t).includes(me) && shownTask(t) && !(t.status !== '완료' && t.due <= soon)).map(taskRow).join(''), me ? '그 밖에 맡은 일이 없어요.' : memberLogin ? '관리자에게 이름 등록을 요청해 주세요.' : names.length || isAdmin ? '‘내 이름’을 고르면 내 할 일이 보여요.' : '관리자에게 사람 추가를 요청해 주세요.');
   fill('#allList', tasks.filter(t => shownTask(t) && (!who || owners(t).includes(who)) && (!proj || t.project === proj)).map(taskRow).join(''), '‘+ 할 일 추가’ 버튼으로 첫 할 일을 넣어 주세요.');
   const projects = [...new Set(tasks.map(t => t.project))];
   fill('#progress', projects.map(p => {
@@ -593,7 +596,7 @@ function render() {
   const hour = new Date().getHours();
   $('#hello').textContent = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
   const mine = tasks.filter(t => t.status !== '완료' && owners(t).includes(me)).length;
-  $('#summary').textContent = me ? `${me}님, 남은 할 일 ${mine}개` : '‘내 이름’을 골라 주세요.';
+  $('#summary').textContent = me ? `${me}님, 남은 할 일 ${mine}개` : memberLogin ? '관리자에게 이름 등록을 요청해 주세요.' : '‘내 이름’을 골라 주세요.';
   const coming = data.events.map(e => ({ ...e, date: nextDate(e, today) })).filter(e => e.date).sort(byTime).slice(0, 8);
   fill('#upcoming', coming.map(e => `<button type="button" class="ev" data-ev="${e.id}|${e.date}"><b>${+e.date.slice(8)}<small>${+e.date.slice(5, 7)}월 (${'일월화수목금토'[weekday(e.date)]})</small></b><span>${esc(e.title)}<small>${span(e) ? esc(span(e)) + ' · ' : ''}${esc(e.type)}${e.repeat ? ' · 매주 반복' : ''}</small></span></button>`).join(''), '예정된 일정이 없어요. 캘린더에서 추가해 보세요.');
   const open = my.filter(t => t.status !== '완료');
