@@ -2471,7 +2471,7 @@ box.addEventListener('click', async e => {
   const b = e.target.closest('[data-p]'); if (!b) return;
   e.stopPropagation();
   const p = b.dataset.p, key = b.dataset.i, [list, i] = key === undefined ? [doc.sections, -1] : spot(key), x = list[i];
-  const cur = field?.dataset.s === key && +field.dataset.r > 0 && +field.dataset.r < x.rows.length ? +field.dataset.r : 0;
+  const cur = key !== undefined && field?.dataset.s === key && +field.dataset.r > 0 && +field.dataset.r < x.rows.length ? +field.dataset.r : 0;
   if (p === 'send') {
     const due = q('#planDue').value; if (!due) return notice('위에서 마감일을 골라 주세요.');
     const head = x.rows[0], col = re => head.findIndex(h => re.test(h));
