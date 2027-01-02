@@ -947,11 +947,51 @@ body.planning{display:block;background:#fff!important;margin:0;padding:0}
 #planState{font-size:12px;color:#7b818c;margin-right:4px;white-space:nowrap}#planState.dirty{color:#b45309;font-weight:700}
 #plan.view #planState{display:none}
 #plan.view [data-p=ai]{display:none}
-#aiDialog{width:min(440px,calc(100% - 24px));max-height:calc(100% - 32px);overflow:auto}
-#aiDialog form{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;height:auto}#aiDialog form>*{flex:none;margin:0}#aiDialog label.field{display:block;height:auto;min-height:0}#aiDialog label.field>span{display:block;margin-bottom:4px}
-#aiDialog :is(input,textarea,select){display:block;flex:none;min-height:0;margin:0;width:100%;box-sizing:border-box;font-size:16px}
-#aiDialog .aiMsg{margin:0;color:#bd4b43}#aiDialog .aiMsg:empty{display:none}
-@media (max-width:600px){#aiDialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:90%}}
+#plan .bar [data-p=ai]{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#002e66;color:#fff;border:0;border-radius:99px;padding:0 14px 0 12px;font-weight:700;box-shadow:0 2px 8px #002e6633}
+#plan .bar [data-p=ai]:hover{background:#0b4288}
+[data-p=ai] svg{width:15px;height:15px;fill:#f1d28a;flex:none}
+#aiDialog{width:min(520px,calc(100% - 24px));max-height:calc(100% - 32px);padding:0;border:0;border-radius:18px;overflow:hidden;background:#fff;color:#1d2330;color-scheme:light;box-shadow:0 24px 60px #0a1a3a40}
+#aiDialog[open]{display:flex;flex-direction:column}
+#aiDialog::backdrop{background:#0a1a3a80}
+#aiDialog form{display:flex;flex-direction:column;flex-wrap:nowrap;min-height:0;margin:0;padding:0;gap:0}
+#aiDialog .aiHead{all:unset;display:flex;align-items:center;gap:12px;padding:18px 20px;background:#002e66;color:#fff;flex:none}
+#aiDialog .aiHead i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#ffffff1a;flex:none}
+#aiDialog .aiHead svg{width:21px;height:21px;fill:#f1d28a}
+#aiDialog .aiHead div{flex:1;min-width:0}#aiDialog .aiHead h2{margin:0;padding:0;font-size:17px;color:#fff}#aiDialog .aiHead p{display:block;border:0;padding:0;margin:2px 0 0;font-size:12.5px;color:#c3d0e6}
+#aiDialog .aiHead button{all:unset;cursor:pointer;width:32px;height:32px;text-align:center;font-size:22px;border-radius:8px;flex:none}#aiDialog .aiHead button:focus-visible{outline:2px solid #f1d28a}
+#aiDialog .aiBody{display:flex;flex-direction:column;gap:14px;padding:18px 20px;overflow:auto;min-height:0}
+#aiDialog .aiBody>*{flex:none}
+#aiDialog .aiGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}
+#aiDialog .aiF{display:block;margin:0;padding:0;border:0;min-width:0}
+#aiDialog .aiF>span,#aiDialog legend{display:block;margin:0 0 6px;padding:0;font-size:12.5px;font-weight:700;color:#3b465c}
+#aiDialog em{font-style:normal;font-size:11px;color:#002e66;background:#e8eef8;border-radius:99px;padding:1px 7px;margin-left:4px}
+#aiDialog :is(textarea,select,input:not([type=radio])){display:block;width:100%;box-sizing:border-box;margin:0;min-height:0;font:inherit;font-size:16px;color:#1d2330;background:#f5f7fa;border:1px solid #e2e6ee;border-radius:10px;padding:10px 12px}
+#aiDialog :is(textarea,select,input):focus{outline:0;background:#fff;border-color:#002e66;box-shadow:0 0 0 3px #002e661f}
+#aiDialog textarea{resize:vertical;line-height:1.5}
+#aiDialog .aiSeg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#f0f2f6;border-radius:12px}
+#aiDialog .aiSeg label{position:relative;margin:0;cursor:pointer}#aiDialog .aiSeg input{position:absolute;opacity:0}
+#aiDialog .aiSeg span{display:block;text-align:center;padding:8px;border-radius:9px;font-size:13px;color:#6b7385}
+#aiDialog .aiSeg input:checked+span{background:#fff;color:#002e66;font-weight:700;box-shadow:0 1px 4px #0a1a3a1f}
+#aiDialog .aiSeg input:focus-visible+span{outline:2px solid #002e66}
+#aiDialog .aiNote{color:#7b8394;font-size:11.5px}
+#aiDialog .aiFoot{all:unset;display:block;flex:none;padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid #edf0f5}
+#aiDialog .aiMsg{margin:0 0 8px;color:#bd4b43;font-size:13px}#aiDialog .aiMsg:empty{display:none}
+#aiDialog .aiFoot .go{display:block;width:100%;height:48px;margin:0;border:0;border-radius:12px;background:#002e66;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+#aiDialog .aiFoot .go:disabled{opacity:.75;cursor:default}
+#aiDialog .aiFoot .go.busy::before{content:'';display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:aiSpin .8s linear infinite}
+@keyframes aiSpin{to{transform:rotate(1turn)}}
+#plan .bar [data-p=ai]{flex:0 0 auto;white-space:nowrap;position:relative;isolation:isolate;overflow:hidden;height:36px;padding:0 16px 0 13px;letter-spacing:-.01em;color:#fff;background:linear-gradient(110deg,#2563eb,#7c3aed 35%,#db2777 55%,#7c3aed 75%,#2563eb);background-size:250% 100%;box-shadow:0 0 0 1px #ffffff40 inset,0 4px 14px #7c3aed59;animation:aiFlow 6s linear infinite}
+#plan .bar [data-p=ai]::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;z-index:-1;background:linear-gradient(100deg,transparent,#ffffff73,transparent);transform:skewX(-20deg);animation:aiShine 3.5s ease-in-out infinite}
+#plan .bar [data-p=ai]:hover{filter:brightness(1.08);box-shadow:0 0 0 1px #ffffff59 inset,0 6px 20px #7c3aed80}
+#plan .bar [data-p=ai] svg{width:17px;height:17px;fill:#fff;filter:drop-shadow(0 0 4px #ffffffb3)}
+#aiDialog .aiHead{background:linear-gradient(120deg,#002e66 30%,#3b2f8f 70%,#6d2f96)}
+#aiDialog .aiHead p{color:#dbe1f5}#aiDialog .aiHead svg{fill:#fff}
+#aiDialog .aiHead i{background:linear-gradient(135deg,#2563eb,#7c3aed,#db2777)}
+#aiDialog .aiFoot .go{background:linear-gradient(100deg,#2563eb,#7c3aed 60%,#c02679)}
+@keyframes aiFlow{to{background-position:-250% 0}}
+@keyframes aiShine{0%,55%{left:-60%}90%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){#plan .bar [data-p=ai],#plan .bar [data-p=ai]::after{animation:none}}
+@media (max-width:600px){#aiDialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92%}#aiDialog::before{display:none}}
 #planToc{position:fixed;z-index:6;top:calc(var(--bar, 110px) + 12px);left:14px;width:calc((100% - 794px)/2 - 28px);max-width:230px;max-height:calc(100% - var(--bar, 110px) - 28px);overflow:auto;display:flex;flex-direction:column;gap:2px;font-size:12px}
 #planToc>b{font-size:13px;padding:0 6px 4px}#planToc small{color:#8a8f99;font-size:11px;padding:2px 6px}
 #tocList>div{display:flex;align-items:center}#tocList .child{padding-left:12px}
@@ -3048,18 +3088,22 @@ box.addEventListener('click', async e => {
 });
 // AI 초안 (기획안)
 const aiBtn = document.createElement('button');
-aiBtn.type = 'button'; aiBtn.dataset.p = 'ai'; aiBtn.textContent = '✨ AI';
+aiBtn.type = 'button'; aiBtn.dataset.p = 'ai'; aiBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c.7 4.5 2.5 6.300 7 7-4.5.7-6.3 2.5-7 7-.7-4.5-2.500-6.300-7-7 4.5-.7 6.300-2.5 7-7zM18 3c.3 1.9 1.100 2.700 3 3-1.900.3-2.700 1.100-3 3-.3-1.900-1.100-2.700-3-3 1.900-.3 2.700-1.100 3-3z"/></svg><span>AI 작성</span>';
 q('.bar .r1 .sp').before(aiBtn);
 const aiBox = document.createElement('dialog'); aiBox.id = 'aiDialog';
-const field2 = (name, label, hint) => `<label class="field"><span>${label}</span><input name="${name}" maxlength="200" placeholder="${hint}"></label>`;
-aiBox.innerHTML = `<h2>✨ AI로 기획안 채우기</h2><form>
-  <label class="field"><span>어떤 사업인가요? (필수)</span><textarea name="what" required maxlength="600" rows="2" placeholder="예) 새내기와 재학생이 친해지는 1박 2일 MT. 조별 게임 위주"></textarea></label>
-  ${field2('when', '일시', '예) 3월 20일~21일')}${field2('place', '장소', '예) 가평')}${field2('who', '대상·인원', '예) 의공학부 새내기와 재학생 60명')}${field2('budget', '예산', '예) 총 150만 원, 참가비 2만 원')}${field2('more', '꼭 넣을 내용', '예) 술 없는 프로그램 1개')}
-  <label class="field"><span>참고할 지난 기획안</span><select name="ref"></select></label>
-  <label class="field"><span>이미 쓴 내용</span><select name="mode"><option value="fill">빈 곳만 채우기</option><option value="all">전체 새로 쓰기</option></select></label>
-  <small>이름·학번 칸은 AI에게 보내지 않아요. 직접 입력한 글은 그대로 전송되니 개인정보는 빼 주세요.</small>
-  <p class="aiMsg" role="status"></p>
-  <div class="actions"><button type="button" data-cancel>닫기</button><button class="go">초안 만들기</button></div></form>`;
+const field2 = (name, label, hint) => `<label class="aiF"><span>${label}</span><input name="${name}" maxlength="200" placeholder="${hint}"></label>`;
+aiBox.innerHTML = `<form>
+  <header class="aiHead"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c.7 4.5 2.5 6.300 7 7-4.5.7-6.3 2.5-7 7-.7-4.5-2.500-6.300-7-7 4.5-.7 6.300-2.5 7-7zM18 3c.3 1.9 1.100 2.700 3 3-1.900.3-2.700 1.100-3 3-.3-1.900-1.100-2.700-3-3 1.900-.3 2.700-1.100 3-3z"/></svg></i><div><h2>AI 기획안 초안</h2><p>아는 만큼만 적어 주세요. 나머지는 초안으로 채워 드려요.</p></div><button type="button" data-cancel aria-label="닫기">×</button></header>
+  <div class="aiBody">
+    <label class="aiF"><span>어떤 사업인가요? <em>필수</em></span><textarea name="what" required maxlength="600" rows="2" placeholder="새내기와 재학생이 친해지는 1박 2일 MT, 조별 게임 위주"></textarea></label>
+    <div class="aiGrid">${field2('when', '일시', '3월 20일~21일')}${field2('place', '장소', '가평')}${field2('who', '대상·인원', '새내기와 재학생 60명')}${field2('budget', '예산', '총 150만 원')}</div>
+    <label class="aiF"><span>꼭 넣을 내용</span><input name="more" maxlength="200" placeholder="술 없는 프로그램 1개"></label>
+    <label class="aiF"><span>기타</span><textarea name="etc" maxlength="3000" rows="4" placeholder="넣고 싶은 정보를 자유롭게 적거나 붙여넣어 주세요. 회의에서 나온 이야기, 작년에 아쉬웠던 점, 원하는 분위기 등"></textarea></label>
+    <label class="aiF"><span>참고할 지난 기획안</span><select name="ref"></select></label>
+    <fieldset class="aiF"><legend>이미 쓴 내용</legend><div class="aiSeg"><label><input type="radio" name="mode" value="fill" checked><span>빈 곳만 채우기</span></label><label><input type="radio" name="mode" value="all"><span>전체 새로 쓰기</span></label></div></fieldset>
+    <small class="aiNote">이름·학번 칸은 AI에게 보내지 않아요. 직접 입력한 글은 그대로 전송되니 개인정보는 빼 주세요.</small>
+  </div>
+  <footer class="aiFoot"><p class="aiMsg" role="status"></p><button class="go">초안 만들기</button></footer></form>`;
 document.body.append(aiBox);
 const aiForm = aiBox.querySelector('form'), aiMsg = aiBox.querySelector('.aiMsg'), aiGo = aiForm.querySelector('.go');
 let aiRun = 0;
@@ -3120,7 +3164,8 @@ const aiPrompt = (v, ref) => `너는 대학 학부 학생회 기획정책국의 
 JSON만 출력한다. 형식: {"cover":{"when":"","place":"","who":""},"sections":[{"k":"항목의 k 그대로","body":"text 항목","rows":[["table 항목"]],"f":{"prog 항목":""}}]}
 프로그램 카드(f)의 칸: ${JSON.stringify(progKeys())}
 
-행사 정보: ${JSON.stringify({ 행사: doc.project, 종류: doc.type, 설명: v.what, 일시: v.when, 장소: v.place, 대상: v.who, 예산: v.budget, 꼭_넣을_내용: v.more })}
+행사 정보: ${JSON.stringify({ 행사: doc.project, 종류: doc.type, 설명: v.what, 일시: v.when, 장소: v.place, 대상: v.who, 예산: v.budget, 꼭_넣을_내용: v.more, 기타: v.etc })}
+'기타'에 적힌 내용은 알맞은 항목을 골라 반드시 반영한다.
 현재 기획안: ${JSON.stringify(outline(flat()))}${ref ? `\n지난 기획안(말투와 구성만 참고, 날짜와 금액은 옮기지 않기): ${JSON.stringify(ref).slice(0, 12000)}` : ''}`;
 const aiError = e => {
   const m = `${e?.code || ''} ${e?.message || e}`;
@@ -3129,7 +3174,7 @@ const aiError = e => {
   if (/JSON|Unexpected/i.test(m)) return 'AI 답이 중간에 끊겼어요. 다시 눌러 주세요.';
   return '초안을 만들지 못했어요. 인터넷을 확인하고 다시 시도해 주세요.';
 };
-const aiBusy = on => { aiGo.disabled = on; aiGo.textContent = on ? '쓰는 중… (1분 정도)' : '초안 만들기'; };
+const aiBusy = on => { aiGo.disabled = on; aiGo.textContent = on ? '쓰는 중… (1분 정도)' : '초안 만들기'; aiGo.classList.toggle('busy', on); };
 function openAi() {
   const past = data.plans.filter(p => !p.free && !p.script && p.project !== doc.project);
   const e = aiForm.elements;
