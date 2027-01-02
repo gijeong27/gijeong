@@ -1020,24 +1020,72 @@ body.planning{display:block;background:#fff!important;margin:0;padding:0}
 #strip button.past{opacity:.45}
 #mine .secHead+.thead{display:none}
 @media(min-width:761px){#mine .pinMini{display:none}.top::after,#mine .top::after{opacity:.06}}
-#memo{position:fixed;inset:0;z-index:50;overflow:auto;background:#eef0f3;color:#1d2433;color-scheme:light;padding:0 12px 60px;font:14px/1.7 Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;box-sizing:border-box}
+#memo{position:fixed;inset:0;z-index:50;overflow:auto;background:#f1f3f7;color:#1b2232;color-scheme:light;padding:0 16px 80px;font:15px/1.8 Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;box-sizing:border-box}
 #memo[hidden]{display:none}
-#memo .bar{position:sticky;top:0;z-index:5;margin:0 -12px 16px;padding:10px max(12px,calc((100% - 794px)/2));background:#fff;border-bottom:1px solid #e3e5e9}
-#memo .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#memo .r+.r{margin-top:8px;padding-top:8px;border-top:1px solid #eff0f2}
+#memo .bar{position:sticky;top:0;z-index:5;margin:0 -16px;padding-bottom:8px;background:#f1f3f7;line-height:1.4}
+#memo .hd{display:flex;align-items:center;gap:10px;height:60px;padding:0 16px;background:#fff;border-bottom:1px solid #e6e9ef}
 #memo .sp{flex:1}
-#memo .bar :is(button,select){font:inherit;font-size:12.5px;line-height:1;height:32px;min-height:0;width:auto;margin:0;padding:0 11px;border:1px solid transparent;border-radius:8px;background:#f3f4f6;color:#2b303b;cursor:pointer}
-#memo .bar :is(button,select):hover{background:#e8eaee}
-#memo .bar [data-m=save]{background:#23272f;color:#fff;font-weight:700;padding:0 18px}
-#memoInfo{font-size:11px;color:#8a8f99;margin-top:4px}
-#memoPaper{max-width:794px;min-height:900px;margin:0 auto;padding:56px 60px;background:#fff;box-shadow:0 2px 14px rgba(20,30,50,.1);box-sizing:border-box;word-break:keep-all;overflow-wrap:anywhere}
-#memo #memoTitle{display:block;width:100%;min-height:0;margin:0 0 20px;padding:0 0 10px;border:0;border-bottom:2px solid #23272f;border-radius:0;background:none;color:#1d2433;font-family:inherit;font-size:26px;font-weight:700;line-height:1.4;box-sizing:border-box}
-#memoBody{min-height:700px;outline:0}#memoBody:empty:before{content:'여기에 글을 써 주세요';color:#a3a9b5}
-#memoBody :is(p,div){margin:0}#memoBody h2{font-size:20px;margin:18px 0 6px;color:inherit}#memoBody h3{font-size:16px;margin:14px 0 4px;color:inherit}
-#memoBody :is(ul,ol){margin:4px 0;padding-left:24px}
-#memoBody table{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0}#memoBody :is(td,th){border:1px solid #9aa3b2;padding:5px 8px;vertical-align:top}
-#memo .bar button i{all:unset;font-style:italic}
-@media (max-width:600px){#memo .bar :is(button,select){padding:0 8px}#memo .bar [data-m=save]{padding:0 12px}#memo .r{column-gap:4px}#memoPaper{padding:24px 18px}#memo .bar .r+.r{flex-wrap:nowrap;overflow-x:auto}#memo .r+.r>*{flex:none}}
-@media print{body.writing>:not(#memo){display:none!important}body.writing{display:block;background:#fff!important;margin:0;padding:0}#memo{position:static;overflow:visible;padding:0;background:#fff}#memo .bar{display:none}#memoPaper{max-width:none;min-height:0;padding:0 12mm;box-shadow:none}#memoBody{min-height:0}#memoBody:empty:before{content:''}}
+#memo .bar :is(button,select){display:inline-flex;flex:none;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:auto;height:36px;min-width:36px;min-height:0;margin:0;padding:0 8px;border:0;border-radius:9px;background:transparent;box-shadow:none;color:#3d465a;font:600 13px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;transition:background .12s,color .12s}
+#memo .bar :is(button,select):hover{background:#eef1f7;color:#14213d}
+#memo .bar :is(button,select):focus-visible{outline:2px solid #3b6fd4;outline-offset:1px}
+#memo .bar button[aria-pressed=true]{background:#e2e9f8;color:#1c3f7c}
+#memo .bar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#memo .bar .hd select{max-width:180px;height:32px;padding:0 10px;border:1px solid #e1e5ed;border-radius:99px;font-size:12.5px}
+#memo .bar .hd .out{border:1px solid #e1e5ed;padding:0 12px}
+#memo .bar [data-m=save]{padding:0 20px;background:#2b4975;color:#fff;font-weight:700;box-shadow:0 1px 2px rgba(20,33,61,.25)}
+#memo .bar [data-m=save]:hover{background:#1f3a63;color:#fff}
+#memoInfo{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;color:#8b93a5}
+#memoInfo:before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:#37a169}
+#memoInfo.dirty{color:#a86a0c}#memoInfo.dirty:before{background:#e09b2d}
+#memoInfo.new:not(.dirty):before{background:#b7bdca}
+#memo .tools{display:flex;align-items:center;gap:2px;width:max-content;max-width:calc(100% - 24px);margin:12px auto 0;padding:5px 8px;overflow-x:auto;scrollbar-width:none;background:#fff;border:1px solid #e1e5ed;border-radius:14px;box-shadow:0 6px 20px rgba(20,33,61,.08);box-sizing:border-box}
+#memo .tools::-webkit-scrollbar{display:none}
+#memo .tools hr{flex:none;width:1px;height:20px;margin:0 5px;border:0;background:#e1e5ed}
+#memo .tools .tbl{display:none}#memo .tools.intable .tbl{display:inline-flex}
+#memo .bar .tools b,#memo .bar .tools i,#memo .bar .tools u,#memo .bar .tools s{all:unset;font-size:16px}
+#memo .bar .tools b{font-weight:800}#memo .bar .tools i{font-style:italic;font-family:Georgia,serif}#memo .bar .tools u{text-decoration:underline}#memo .bar .tools s{text-decoration:line-through}
+#memoPaper{max-width:816px;min-height:1056px;margin:8px auto 0;padding:64px 80px;background:#fff;border:1px solid #e6e9ef;border-radius:6px;box-shadow:0 1px 3px rgba(20,33,61,.06),0 12px 40px rgba(20,33,61,.07);box-sizing:border-box;word-break:keep-all;overflow-wrap:anywhere}
+#memo #memoTitle{display:block;width:100%;height:auto;min-height:0;margin:0 0 20px;padding:0 0 18px;border:0;border-bottom:1px solid #e6e9ef;border-radius:0;outline:0;background:none;box-shadow:none;color:#14213d;font-family:inherit;font-size:32px;font-weight:800;line-height:1.35;letter-spacing:-.02em;box-sizing:border-box}
+#memo #memoTitle::placeholder,#memoBody:empty:before{color:#b4bac8}
+#memoBody{min-height:760px;outline:0}#memoBody:empty:before{content:'내용을 입력해 주세요'}
+#memoBody :is(p,div){margin:0}#memoBody h2{margin:28px 0 8px;color:#14213d;font-size:21px;line-height:1.5}#memoBody h3{margin:20px 0 4px;color:#14213d;font-size:17px}
+#memoBody>:first-child{margin-top:0}
+#memoBody :is(ul,ol){margin:6px 0;padding-left:24px}#memoBody li::marker{color:#5b6f96}
+#memoBody table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0;font-size:14px}#memoBody :is(td,th){border:1px solid #d5dbe6;padding:7px 11px;vertical-align:top}#memoBody tr:first-child>:is(td,th){background:#f4f6fa;font-weight:700}
+@media (max-width:700px){#memo{padding:0 10px 60px}#memo .bar{margin:0 -10px;padding-bottom:0}#memo .hd{flex-wrap:wrap;height:auto;gap:6px;padding:8px 10px}#memoInfo{order:9;flex-basis:100%;padding-left:6px}#memo .bar .hd select{max-width:104px}#memo .bar .hd .out{width:36px;padding:0}#memo .out span{display:none}#memo .bar [data-m=save]{padding:0 14px}#memo .tools{width:auto;max-width:none;margin:0;border-width:0 0 1px;border-radius:0}#memoPaper{min-height:80vh;margin-top:12px;padding:28px 20px}#memo #memoTitle{font-size:24px}#memo #memoBody{font-size:16px}}
+@media print{body.writing>:not(#memo){display:none!important}body.writing{display:block;background:#fff!important;margin:0;padding:0}#memo{position:static;overflow:visible;padding:0;background:#fff}#memo .bar{display:none}#memoPaper{max-width:none;min-height:0;margin:0;padding:0 12mm;border:0;box-shadow:none}#memoBody{min-height:0}#memoBody:empty:before{content:''}}
+#linkForm:not(.sheet){display:none}
+@media(min-width:761px){#linkForm.sheet{display:flex;flex-direction:column;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;width:min(420px,92vw);margin:0;padding:24px;box-shadow:0 0 0 100vmax #1b233366}#linkForm.sheet :is(input,select,button){flex:none;width:100%}#linkForm.sheet .sheetClose{display:block;border:0;background:none;color:var(--sub)}}
+.lib{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
+.lib input{flex:1 1 200px;min-width:0;width:auto;margin:0}.lib select{flex:0 1 180px;min-width:0;width:auto;margin:0}.lib button.go{flex:none;width:auto;margin:0;white-space:nowrap}
+#linkList{display:block}
+#linkList h3.grp{display:flex;align-items:center;gap:8px;margin:20px 0 8px;font-size:13px}#linkList h3.grp small{color:var(--sub);font-weight:500}
+#linkList .items{border:1px solid var(--line);border-radius:14px;background:var(--card)}
+#linkList .item{position:relative;display:flex;align-items:center;gap:14px;padding:11px 10px 11px 16px}
+#linkList .item+.item{border-top:1px solid var(--line)}
+#linkList .item:hover{background:#7f8fb014}
+#linkList .item>span{flex:1;min-width:0;display:block}
+#linkList .item b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
+#linkList .item a{color:inherit;text-decoration:none}#linkList .item a::after{content:'';position:absolute;inset:0}
+#linkList .item small{display:block;color:var(--sub);font-size:12px}
+.items i[class^=k-],.kinds i{flex:none;width:28px;height:35px;background:var(--i) center/contain no-repeat}
+.k-memo{--i:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 40%27%3E%3Cpath fill=%27%233567b7%27 d=%27M4 0h17l11 11v25a4 4 0 01-4 4H4a4 4 0 01-4-4V4a4 4 0 014-4z%27/%3E%3Cpath fill=%27%23a9c1e8%27 d=%27M21 0l11 11h-8a3 3 0 01-3-3z%27/%3E%3Cg fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M9 20h14M9 25h14M9 30h9%27/%3E%3C/g%3E%3C/svg%3E")}
+.k-plan{--i:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 40%27%3E%3Cpath fill=%27%232f7a5c%27 d=%27M4 0h17l11 11v25a4 4 0 01-4 4H4a4 4 0 01-4-4V4a4 4 0 014-4z%27/%3E%3Cpath fill=%27%23a6d0bf%27 d=%27M21 0l11 11h-8a3 3 0 01-3-3z%27/%3E%3Cg fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M9 19h14v13H9zM9 24h14M15 24v8%27/%3E%3C/g%3E%3C/svg%3E")}
+.k-script{--i:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 40%27%3E%3Cpath fill=%27%23b9721f%27 d=%27M4 0h17l11 11v25a4 4 0 01-4 4H4a4 4 0 01-4-4V4a4 4 0 014-4z%27/%3E%3Cpath fill=%27%23ecc995%27 d=%27M21 0l11 11h-8a3 3 0 01-3-3z%27/%3E%3Cg fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M13 22a3 3 0 016 0v3a3 3 0 01-6 0zM10 25a6 6 0 0012 0M16 31v3%27/%3E%3C/g%3E%3C/svg%3E")}
+.k-link{--i:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 40%27%3E%3Cpath fill=%27%2366598f%27 d=%27M4 0h17l11 11v25a4 4 0 01-4 4H4a4 4 0 01-4-4V4a4 4 0 014-4z%27/%3E%3Cpath fill=%27%23c3bbdc%27 d=%27M21 0l11 11h-8a3 3 0 01-3-3z%27/%3E%3Cg fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M14.5 27.500l3-3M13 24l-2 2a3.500 3.500 0 005 5l2-2M19 28l2-2a3.500 3.500 0 00-5-5l-2 2%27/%3E%3C/g%3E%3C/svg%3E")}
+.rm{position:relative;z-index:1;flex:none;margin:0}.rm[open]{z-index:9}
+#links:has(.rm[open]){padding-bottom:90px}#newDoc .whereto{padding:0;border:0;background:none}
+.rm summary{list-style:none;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;color:var(--sub);font-size:18px;cursor:pointer}.rm summary::-webkit-details-marker{display:none}.rm summary::after{content:none}
+.rm summary:hover,.rm[open] summary{background:#7f8fb026}
+.rm>div{position:absolute;right:0;top:36px;display:grid;min-width:110px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px #14213d2e}
+.rm>div button{width:100%;min-height:36px;margin:0;border:0;background:none;color:inherit;text-align:left;font-weight:500;box-shadow:none}.rm>div button:hover{background:#7f8fb01f}.rm>div [data-del],.rm>div [data-plan-del],.rm>div [data-memo-del],.rm>div [data-script-del]{color:#c0392b}
+#newDoc{color:inherit}#newDoc .whereto{display:grid;gap:4px;margin:0 0 12px;font-size:13px}#newDoc .whereto select{width:100%;margin:0}
+#newDoc .kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#newDoc .kinds button{display:grid;justify-items:start;gap:2px;width:100%;margin:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;text-align:left;box-shadow:none}
+#newDoc .kinds button:hover{border-color:#3b6fd4;background:#3b6fd40f}#newDoc .kinds i{width:32px;height:40px;margin-bottom:8px}#newDoc .kinds small{color:var(--sub);font-weight:400;font-size:12px}
+#newCancel{width:100%;margin-top:10px;border:0;background:none;color:var(--sub);box-shadow:none}
+@media(min-width:761px){#newDoc{width:420px}}
+@media(max-width:760px){#newDocBtn{display:none}.lib input{flex-basis:100%}.lib select{flex:1 1 100%}}
 </style>
 </head>
 <body class="loading">
@@ -1121,8 +1169,19 @@ body.planning{display:block;background:#fff!important;margin:0;padding:0}
     <input name="url" type="url" class="wide" placeholder="https://..." required>
     <button class="go">링크 저장</button><button type="reset" hidden>수정 취소</button>
   </form>
-  <div class="make"><select id="docProject" aria-label="사업 선택"></select><button type="button" class="go" id="planOpen">기획안 만들기</button><button type="button" class="go" id="memoOpen">문서 만들기</button><button type="button" class="go" id="scriptOpen">대본 만들기</button></div>
-  <h2>자료 모음</h2><div id="linkList" class="list"></div>
+  <div class="lib"><input type="search" id="linkSearch" placeholder="자료 검색" aria-label="자료 검색"><select id="docProject" aria-label="사업 거르기"></select><button type="button" class="go" id="newDocBtn">+ 새 자료</button></div>
+  <div hidden><button type="button" id="planOpen"></button><button type="button" id="memoOpen"></button><button type="button" id="scriptOpen"></button></div>
+  <dialog id="newDoc" aria-labelledby="newDocTitle"><h2 id="newDocTitle">새 자료</h2>
+    <label class="whereto">사업<select id="newProject"></select></label>
+    <div class="kinds">
+      <button type="button" data-new="memo"><i class="k-memo"></i><b>문서</b><small>자유롭게 쓰는 글</small></button>
+      <button type="button" data-new="plan"><i class="k-plan"></i><b>기획안</b><small>행사 기획 양식</small></button>
+      <button type="button" data-new="script"><i class="k-script"></i><b>진행 대본</b><small>장면과 멘트</small></button>
+      <button type="button" data-new="link"><i class="k-link"></i><b>링크</b><small>드라이브, 웹 주소</small></button>
+    </div>
+    <button type="button" id="newCancel">닫기</button>
+  </dialog>
+  <div id="linkList" class="list"></div>
 </section>
 <section id="people" hidden>
   <div class="head"><div><h1 class="page">사람</h1><p>함께하는 사람과 사업을 관리해요.</p></div></div>
@@ -1713,12 +1772,26 @@ function paint() {
     const sel = $('#docProject'), keep = sel.value;
     sel.innerHTML = '<option value="">모든 사업</option>' + options.map(n => `<option>${esc(n)}</option>`).join('');
     sel.value = options.includes(keep) ? keep : '';
-    const doc = (o, kind, label) => `<div class="row"><span><b><a href="#" data-${kind}="${esc(o.id)}">${esc(o.title || o.project + ' ' + label)}</a></b><br>${label}</span><button type="button" data-${kind}="${esc(o.id)}">열기</button><button type="button" data-${kind}-del="${esc(o.id)}">삭제</button></div>`;
-    const link = l => `<div class="row"><span><b>${/^https?:\/\//i.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a>` : esc(l.title)}</b><br>링크</span><button data-link="${l.id}">수정</button><button data-del="links:${l.id}">삭제</button></div>`;
-    const groups = [...new Set([...data.plans, ...data.links].map(x => x.project))].filter(p => !sel.value || p === sel.value).sort((a, b) => a.localeCompare(b));
-    fill('#linkList', groups.map(p => `<h3 class="grp"><i class="tag proj" style="--c:${projectColor(p)}">${esc(p)}</i></h3>`
-      + data.plans.filter(o => o.project === p).sort((a, b) => (a.free ? 2 : a.script ? 1 : 0) - (b.free ? 2 : b.script ? 1 : 0)).map(o => o.free ? doc(o, 'memo', '문서') : o.script ? doc(o, 'script', '진행 대본') : doc(o, 'plan', '기획안')).join('')
-      + data.links.filter(l => l.project === p).map(link).join('')).join(''), '기획안, 예산안, 드라이브 폴더 링크를 모아 두세요.<br><button type="button" class="go" id="firstLink">+ 첫 자료 추가</button>');
+    const word = $('#linkSearch').value.trim().toLowerCase();
+    const more = (name, items) => `<details class="rm"><summary aria-label="${esc(name)} 메뉴">⋯</summary><div>${items}</div></details>`;
+    const item = (kind, title, meta, menu) => `<div class="item"><i class="k-${kind}"></i><span><b>${title}</b><small>${meta}</small></span>${menu}</div>`;
+    const doc = (o, attr, kind, label) => {
+      const name = o.title || o.project + ' ' + label;
+      const saved = o.updatedAt ? [o.updatedBy, new Date(o.updatedAt).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })] : [];
+      return item(kind, `<a href="#" data-${attr}="${esc(o.id)}">${esc(name)}</a>`, [label, ...saved].filter(Boolean).map(esc).join(' · '), more(name, `<button type="button" data-${attr}-del="${esc(o.id)}">삭제</button>`));
+    };
+    const link = l => {
+      const web = /^https?:\/\//i.test(l.url);
+      let host = ''; try { if (web) host = new URL(l.url).hostname.replace(/^www\./, ''); } catch {}
+      return item('link', web ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a>` : esc(l.title), ['링크', host].filter(Boolean).map(esc).join(' · '), more(l.title, `<button type="button" data-link="${l.id}">수정</button><button type="button" data-del="links:${l.id}">삭제</button>`));
+    };
+    const hit = o => (!sel.value || o.project === sel.value) && (!word || `${o.title || ''} ${o.project}`.toLowerCase().includes(word));
+    const plans = data.plans.filter(hit).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)), links = data.links.filter(hit);
+    const groups = [...new Set([...plans, ...links].map(x => x.project))].sort((a, b) => a.localeCompare(b));
+    fill('#linkList', groups.map(p => {
+      const rows = [...plans.filter(o => o.project === p).map(o => o.free ? doc(o, 'memo', 'memo', '문서') : o.script ? doc(o, 'script', 'script', '진행 대본') : doc(o, 'plan', 'plan', '기획안')), ...links.filter(l => l.project === p).map(link)];
+      return `<h3 class="grp"><i class="tag proj" style="--c:${projectColor(p)}">${esc(p)}</i><small>${rows.length}</small></h3><div class="items">${rows.join('')}</div>`;
+    }).join(''), word || sel.value ? '찾는 자료가 없어요.' : '기획안, 문서, 드라이브 링크를 모아 두세요.<br><button type="button" class="go" id="firstLink">+ 첫 자료 추가</button>');
   }
   fill('#classList', data.classes.filter(c => view.includes(c.member)).sort((a, b) => (a.member + '월화수목금'.indexOf(a.day) + a.start).localeCompare(b.member + '월화수목금'.indexOf(b.day) + b.start))
     .map(c => `<div class="row"><span><b>${esc(c.member)}</b> ${esc(c.day)} ${esc(c.start)}~${esc(c.end)}<br>${esc(c.title)}</span>${isAdmin || c.member === me ? `<button data-cls="${c.id}">수정</button><button data-del="classes:${c.id}">삭제</button>` : ''}</div>`).join(''), '등록된 시간이 없어요. 9시부터 24시 사이로 넣어 주세요.');
@@ -1834,6 +1907,7 @@ $('#emptyAdd').onclick = () => $('#newClass').click();
 const currentTab = () => document.querySelector('nav button[aria-selected="true"]').dataset.tab;
 $('#fab').onclick = () => {
   const tab = currentTab();
+  if (tab === 'links') return openNew();
   if (SHEETS[tab]) return $(SHEETS[tab]).classList.add('sheet');
   $({ mine: '#newTask', tasks: '#newTask', cal: '#newEvent', times: '#newClass' }[tab]).click();
 };
@@ -2100,10 +2174,34 @@ function saveDesc() {
 }
 $('#detail').addEventListener('close', saveDesc);
 document.querySelectorAll('#detail .opener').forEach(b => b.onclick = () => { const f = $('#' + b.dataset.opens); f.classList.add('shown'); b.hidden = true; f.querySelector('input').focus(); });
-$('#linkList').addEventListener('click', e => {
-  if (!e.target.closest('#firstLink')) return;
-  if (phone.matches) $('#fab').click(); else $('#linkForm').elements.title.focus();
+const openNew = () => {
+  const names = [...$('#docProject').options].map(o => o.value).filter(Boolean);
+  if (!names.length) return notice('먼저 할 일에서 행사 사업을 만들어 주세요.');
+  const pick = $('#newProject');
+  pick.innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
+  pick.value = $('#docProject').value || names[0];
+  $('#newDoc').showModal();
+};
+$('#newDocBtn').onclick = openNew;
+$('#newCancel').onclick = () => $('#newDoc').close();
+$('#newDoc').addEventListener('click', e => {
+  if (e.target === $('#newDoc')) return $('#newDoc').close();
+  const kind = e.target.closest('[data-new]')?.dataset.new; if (!kind) return;
+  const project = $('#newProject').value;
+  $('#newDoc').close();
+  if (kind === 'link') {
+    const f = $('#linkForm'); f.reset(); f.elements.project.value = project; f.classList.add('sheet'); f.elements.title.focus();
+    return;
+  }
+  // 기존 만들기 동작은 선택된 사업을 읽는다. 거르기 값은 바로 되돌린다.
+  const filter = $('#docProject').value;
+  $('#docProject').value = project;
+  $({ memo: '#memoOpen', plan: '#planOpen', script: '#scriptOpen' }[kind]).click();
+  $('#docProject').value = filter;
 });
+$('#linkSearch').oninput = () => render();
+$('#linkList').addEventListener('click', e => { if (e.target.closest('#firstLink')) openNew(); });
+document.addEventListener('click', e => document.querySelectorAll('#linkList details[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('button')) d.open = false; }));
 $('#taskLinkForm').onsubmit = e => {
   e.preventDefault();
   const t = data.tasks.find(x => x.id === current);
@@ -3080,14 +3178,17 @@ box.addEventListener('click', async e => {
 const box = document.createElement('div'); box.id = 'memo'; box.hidden = true; document.body.append(box);
 const q = s => box.querySelector(s);
 const btn = (attr, label, title = label) => `<button type="button" ${attr} title="${title}">${label}</button>`;
-box.innerHTML = `<div class="bar"><div class="r">${btn('data-m="close"', '← 닫기')}<select id="memoProject" aria-label="사업"></select><span class="sp"></span>${btn('data-m="word"', '워드 저장')}${btn('data-m="print"', '인쇄·PDF')}${btn('data-m="save"', '저장')}</div>
-<div class="r"><select id="memoStyle" aria-label="글 모양"><option value="" hidden>글 모양</option><option value="div">본문</option><option value="h2">제목</option><option value="h3">소제목</option></select>
-${btn('data-c="bold"', '<b>가</b>', '굵게')}${btn('data-c="italic"', '<i>가</i>', '기울임')}${btn('data-c="underline"', '<u>가</u>', '밑줄')}${btn('data-c="strikeThrough"', '<s>가</s>', '취소선')}
-${btn('data-c="insertUnorderedList"', '• 목록')}${btn('data-c="insertOrderedList"', '1. 목록')}
-${btn('data-c="justifyLeft"', '왼쪽')}${btn('data-c="justifyCenter"', '가운데')}${btn('data-c="justifyRight"', '오른쪽')}
-${btn('data-m="table"', '표 넣기')}${btn('data-m="row"', '+ 행')}${btn('data-m="col"', '+ 열')}${btn('data-c="undo"', '↶', '되돌리기')}${btn('data-c="redo"', '↷', '다시 하기')}</div>
-<div id="memoInfo"></div></div>
-<div id="memoPaper"><input id="memoTitle" placeholder="문서 제목" aria-label="문서 제목" maxlength="100"><div id="memoBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문"></div></div>`;
+const ico = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const tool = (attr, inner, label) => `<button type="button" ${attr} title="${label}" aria-label="${label}">${inner}</button>`;
+box.innerHTML = `<div class="bar"><div class="hd">${tool('data-m="close"', ico('M15 5l-7 7 7 7'), '닫기')}<select id="memoProject" aria-label="사업"></select><div id="memoInfo" role="status"></div><span class="sp"></span>
+${tool('data-m="word" class="out"', ico('M12 4v11M7 11l5 5 5-5M5 20h14') + '<span>워드</span>', '워드 파일로 저장')}${tool('data-m="print" class="out"', ico('M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z') + '<span>인쇄</span>', '인쇄·PDF')}${btn('data-m="save"', '저장', '저장 (Ctrl+S)')}</div>
+<div class="tools" role="toolbar" aria-label="서식">${tool('data-c="undo"', ico('M9 7L4 12l5 5M4 12h10a6 6 0 016 6'), '되돌리기')}${tool('data-c="redo"', ico('M15 7l5 5-5 5M20 12H10a6 6 0 00-6 6'), '다시 하기')}<hr>
+<select id="memoStyle" aria-label="글 모양"><option value="div">본문</option><option value="h2">제목</option><option value="h3">소제목</option></select><hr>
+${tool('data-c="bold"', '<b>B</b>', '굵게')}${tool('data-c="italic"', '<i>I</i>', '기울임')}${tool('data-c="underline"', '<u>U</u>', '밑줄')}${tool('data-c="strikeThrough"', '<s>S</s>', '취소선')}<hr>
+${tool('data-c="insertUnorderedList"', ico('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'), '글머리 목록')}${tool('data-c="insertOrderedList"', ico('M10 6h10M10 12h10M10 18h10M4 4h1v5M3.5 15h2.5l-2.5 4H6'), '번호 목록')}<hr>
+${tool('data-c="justifyLeft"', ico('M4 6h16M4 10h10M4 14h16M4 18h10'), '왼쪽 정렬')}${tool('data-c="justifyCenter"', ico('M4 6h16M7 10h10M4 14h16M7 18h10'), '가운데 정렬')}${tool('data-c="justifyRight"', ico('M4 6h16M10 10h10M4 14h16M10 18h10'), '오른쪽 정렬')}<hr>
+${tool('data-m="table"', ico('M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14'), '표 넣기')}${tool('data-m="row" class="tbl"', '+ 행', '아래에 행 추가')}${tool('data-m="col" class="tbl"', '+ 열', '오른쪽에 열 추가')}</div></div>
+<div id="memoPaper"><input id="memoTitle" placeholder="제목 없는 문서" aria-label="문서 제목" maxlength="100"><div id="memoBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문"></div></div>`;
 const body = q('#memoBody'), title = q('#memoTitle');
 let key, base = 0, dirty = false;
 const find = () => data.plans.find(p => p.free && p.key === key);
@@ -3114,9 +3215,19 @@ function clean(html) {
   return out.innerHTML;
 }
 const info = () => {
-  const now = find();
-  q('#memoInfo').textContent = (dirty ? '● 저장 안 됨 · ' : '') + (now ? `마지막 저장: ${now.updatedBy || '이름 없음'}, ${new Date(now.updatedAt).toLocaleString('ko-KR')}` : '아직 저장하지 않은 문서');
+  const now = find(), el = q('#memoInfo');
+  el.textContent = dirty ? '저장 안 됨' : now ? `${now.updatedBy || '이름 없음'} · ${noticeDate(now.updatedAt)} 저장` : '새 문서';
+  el.classList.toggle('dirty', dirty); el.classList.toggle('new', !now);
 };
+// 커서 위치의 서식을 툴바에 표시
+const sync = () => {
+  if (box.hidden || !body.contains(getSelection().anchorNode)) return;
+  box.querySelectorAll('[data-c]:not([data-c=undo],[data-c=redo])').forEach(b => b.setAttribute('aria-pressed', document.queryCommandState(b.dataset.c)));
+  const block = String(document.queryCommandValue('formatBlock')).toLowerCase();
+  q('#memoStyle').value = /^h[23]$/.test(block) ? block : 'div';
+  q('.tools').classList.toggle('intable', !!cell());
+};
+document.addEventListener('selectionchange', sync);
 const keep = () => { dirty = true; info(); try { localStorage.setItem(draftKey(), JSON.stringify({ title: title.value, body: body.innerHTML, project: q('#memoProject').value, base })); } catch {} };
 function open(project, saved) {
   key = saved ? saved.key : newKey(project);
@@ -3127,6 +3238,8 @@ function open(project, saved) {
   title.value = saved?.title || '';
   body.innerHTML = clean(saved?.body || '');
   box.hidden = false; document.body.classList.add('writing'); box.scrollTop = 0; info();
+  q('.tools').classList.remove('intable'); q('#memoStyle').value = 'div';
+  box.querySelectorAll('[aria-pressed]').forEach(b => b.removeAttribute('aria-pressed'));
   document.execCommand('defaultParagraphSeparator', false, 'div');
   let d; try { d = JSON.parse(localStorage.getItem(draftKey())); } catch {}
   const k = key;
@@ -3176,9 +3289,9 @@ box.addEventListener('click', async e => {
     if (m === 'row') { const tr = document.createElement('tr'); for (let n = 0; n < row.cells.length; n++) tr.insertCell().append(document.createElement('br')); row.after(tr); }
     else { const n = at.cellIndex; [...table.rows].forEach(r => { const td = document.createElement(r.cells[0]?.nodeName || 'td'); td.append(document.createElement('br')); r.insertBefore(td, r.cells[n + 1] || null); }); }
   }
-  keep();
+  keep(); sync();
 });
-q('#memoStyle').onchange = e => { body.focus(); document.execCommand('formatBlock', false, e.target.value); e.target.value = ''; keep(); };
+q('#memoStyle').onchange = e => { body.focus(); document.execCommand('formatBlock', false, e.target.value); keep(); };
 q('#memoProject').onchange = keep;
 title.oninput = keep; body.oninput = keep;
 body.addEventListener('paste', e => {
