@@ -1020,6 +1020,24 @@ body.planning{display:block;background:#fff!important;margin:0;padding:0}
 #strip button.past{opacity:.45}
 #mine .secHead+.thead{display:none}
 @media(min-width:761px){#mine .pinMini{display:none}.top::after,#mine .top::after{opacity:.06}}
+#memo{position:fixed;inset:0;z-index:50;overflow:auto;background:#eef0f3;color:#1d2433;color-scheme:light;padding:0 12px 60px;font:14px/1.7 Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;box-sizing:border-box}
+#memo[hidden]{display:none}
+#memo .bar{position:sticky;top:0;z-index:5;margin:0 -12px 16px;padding:10px max(12px,calc((100% - 794px)/2));background:#fff;border-bottom:1px solid #e3e5e9}
+#memo .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#memo .r+.r{margin-top:8px;padding-top:8px;border-top:1px solid #eff0f2}
+#memo .sp{flex:1}
+#memo .bar :is(button,select){font:inherit;font-size:12.5px;line-height:1;height:32px;min-height:0;width:auto;margin:0;padding:0 11px;border:1px solid transparent;border-radius:8px;background:#f3f4f6;color:#2b303b;cursor:pointer}
+#memo .bar :is(button,select):hover{background:#e8eaee}
+#memo .bar [data-m=save]{background:#23272f;color:#fff;font-weight:700;padding:0 18px}
+#memoInfo{font-size:11px;color:#8a8f99;margin-top:4px}
+#memoPaper{max-width:794px;min-height:900px;margin:0 auto;padding:56px 60px;background:#fff;box-shadow:0 2px 14px rgba(20,30,50,.1);box-sizing:border-box;word-break:keep-all;overflow-wrap:anywhere}
+#memo #memoTitle{display:block;width:100%;min-height:0;margin:0 0 20px;padding:0 0 10px;border:0;border-bottom:2px solid #23272f;border-radius:0;background:none;color:#1d2433;font-family:inherit;font-size:26px;font-weight:700;line-height:1.4;box-sizing:border-box}
+#memoBody{min-height:700px;outline:0}#memoBody:empty:before{content:'여기에 글을 써 주세요';color:#a3a9b5}
+#memoBody :is(p,div){margin:0}#memoBody h2{font-size:20px;margin:18px 0 6px;color:inherit}#memoBody h3{font-size:16px;margin:14px 0 4px;color:inherit}
+#memoBody :is(ul,ol){margin:4px 0;padding-left:24px}
+#memoBody table{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0}#memoBody :is(td,th){border:1px solid #9aa3b2;padding:5px 8px;vertical-align:top}
+#memo .bar button i{all:unset;font-style:italic}
+@media (max-width:600px){#memo .bar :is(button,select){padding:0 8px}#memo .bar [data-m=save]{padding:0 12px}#memo .r{column-gap:4px}#memoPaper{padding:24px 18px}#memo .bar .r+.r{flex-wrap:nowrap;overflow-x:auto}#memo .r+.r>*{flex:none}}
+@media print{body.writing>:not(#memo){display:none!important}body.writing{display:block;background:#fff!important;margin:0;padding:0}#memo{position:static;overflow:visible;padding:0;background:#fff}#memo .bar{display:none}#memoPaper{max-width:none;min-height:0;padding:0 12mm;box-shadow:none}#memoBody{min-height:0}#memoBody:empty:before{content:''}}
 </style>
 </head>
 <body class="loading">
@@ -1096,14 +1114,14 @@ body.planning{display:block;background:#fff!important;margin:0;padding:0}
   <div class="bulk"><button type="button" id="clearMine" hidden></button><button type="button" id="clearAll" hidden></button></div>
 </section>
 <section id="links" hidden>
-  <div class="head"><div><h1 class="page">자료</h1><p>기획안, 대본, 예산안, 드라이브 링크를 모아 둬요.</p></div></div>
+  <div class="head"><div><h1 class="page">자료</h1><p>기획안, 대본, 문서, 드라이브 링크를 모아 둬요.</p></div></div>
   <form id="linkForm">
     <input name="title" class="wide" placeholder="자료 이름" required>
     <select name="project" required aria-label="사업"></select>
     <input name="url" type="url" class="wide" placeholder="https://..." required>
     <button class="go">링크 저장</button><button type="reset" hidden>수정 취소</button>
   </form>
-  <div class="make"><select id="docProject" aria-label="사업 선택"></select><button type="button" class="go" id="planOpen">기획안 만들기</button><button type="button" class="go" id="scriptOpen">대본 만들기</button></div>
+  <div class="make"><select id="docProject" aria-label="사업 선택"></select><button type="button" class="go" id="planOpen">기획안 만들기</button><button type="button" class="go" id="memoOpen">문서 만들기</button><button type="button" class="go" id="scriptOpen">대본 만들기</button></div>
   <h2>자료 모음</h2><div id="linkList" class="list"></div>
 </section>
 <section id="people" hidden>
@@ -1699,7 +1717,7 @@ function paint() {
     const link = l => `<div class="row"><span><b>${/^https?:\/\//i.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a>` : esc(l.title)}</b><br>링크</span><button data-link="${l.id}">수정</button><button data-del="links:${l.id}">삭제</button></div>`;
     const groups = [...new Set([...data.plans, ...data.links].map(x => x.project))].filter(p => !sel.value || p === sel.value).sort((a, b) => a.localeCompare(b));
     fill('#linkList', groups.map(p => `<h3 class="grp"><i class="tag proj" style="--c:${projectColor(p)}">${esc(p)}</i></h3>`
-      + data.plans.filter(o => o.project === p).sort((a, b) => !!a.script - !!b.script).map(o => o.script ? doc(o, 'script', '진행 대본') : doc(o, 'plan', '기획안')).join('')
+      + data.plans.filter(o => o.project === p).sort((a, b) => (a.free ? 2 : a.script ? 1 : 0) - (b.free ? 2 : b.script ? 1 : 0)).map(o => o.free ? doc(o, 'memo', '문서') : o.script ? doc(o, 'script', '진행 대본') : doc(o, 'plan', '기획안')).join('')
       + data.links.filter(l => l.project === p).map(link).join('')).join(''), '기획안, 예산안, 드라이브 폴더 링크를 모아 두세요.<br><button type="button" class="go" id="firstLink">+ 첫 자료 추가</button>');
   }
   fill('#classList', data.classes.filter(c => view.includes(c.member)).sort((a, b) => (a.member + '월화수목금'.indexOf(a.day) + a.start).localeCompare(b.member + '월화수목금'.indexOf(b.day) + b.start))
@@ -2457,7 +2475,7 @@ function body(x, i) {
   return `<table>${x.rows.map((r, n) => `<tr class="${n && r[kind] === '수입' ? 'income' : ''}">${r.map((v, c) => pub && PEOPLE.test(x.rows[0][c]) ? '' : `<${n ? 'td' : 'th'}>${ed(v, `data-s="${i}" data-r="${n}" data-c="${c}"`)}</${n ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</table>${x.rows[0].includes('금액') ? `<div class="sum">총 예산<b data-sum="${i}"></b></div><div class="per" data-per="${i}"></div>` : ''}<div class="tools"><button data-p="row" data-i="${i}" title="칸을 누른 뒤 누르면 그 아래에 추가">행 추가</button><button data-p="unrow" data-i="${i}" title="칸을 누른 뒤 누르면 그 줄을 삭제">행 삭제</button><button data-p="col" data-i="${i}">열 추가</button><button data-p="uncol" data-i="${i}">열 삭제</button></div>`;
 }
 function state(saved) {
-  q('#planState').textContent = dirty ? '● 저장 안 됨' : saved ? '저장 요청됨' : doc.base || data.plans.some(p => !p.script && p.project === doc.project) ? '저장됨' : '저장 전';
+  q('#planState').textContent = dirty ? '● 저장 안 됨' : saved ? '저장 요청됨' : doc.base || data.plans.some(p => !p.free && !p.script && p.project === doc.project) ? '저장됨' : '저장 전';
   q('#planState').classList.toggle('dirty', dirty);
 }
 function toc() {
@@ -2478,9 +2496,9 @@ function draw() {
 <table class="frame"><thead><tr><td><div class="head"><img src="${LOGO.c}" alt=""><span>${esc(doc.title)}</span></div></td></tr></thead><tbody><tr><td>${doc.sections.map((x, i) => [x, i]).filter(([x]) => !pub || !internal(x)).map(([x, i], no) => block(x, `${i}`, String(no + 1).padStart(2, '0'))).join('')}<div class="add tools"><b>큰 목차 추가</b>${Object.keys(ADD).map(k => `<button data-p="add" data-k="${k}">${k}</button>`).join('')}</div></td></tr></tbody></table>`;
   sums(); toc(); state();
   const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
-  q('#planLoad').innerHTML = '<option value="">불러오기</option><optgroup label="지난 기획안 내용 복사">' + data.plans.filter(p => !p.script && p.project !== doc.project).map(p => opt(`copy:${p.id}`, p.title)).join('') + '</optgroup><optgroup label="일정으로 표지 채우기">' + [...data.events].sort((a, b) => b.date.localeCompare(a.date)).map(e => opt(`fill:${e.id}`, `${e.date} ${e.title}`)).join('') + '</optgroup>';
+  q('#planLoad').innerHTML = '<option value="">불러오기</option><optgroup label="지난 기획안 내용 복사">' + data.plans.filter(p => !p.free && !p.script && p.project !== doc.project).map(p => opt(`copy:${p.id}`, p.title)).join('') + '</optgroup><optgroup label="일정으로 표지 채우기">' + [...data.events].sort((a, b) => b.date.localeCompare(a.date)).map(e => opt(`fill:${e.id}`, `${e.date} ${e.title}`)).join('') + '</optgroup>';
   q('#planDue').value ||= ymd(new Date(Date.now() + 7 * 864e5));
-  const now = data.plans.find(p => !p.script && p.project === doc.project);
+  const now = data.plans.find(p => !p.free && !p.script && p.project === doc.project);
   q('#planBy').textContent = now?.updatedAt ? `마지막 저장: ${now.updatedBy || '이름 없음'}, ${new Date(now.updatedAt).toLocaleString('ko-KR')}` : '';
   q('#planWho').innerHTML = '<option value="">담당자 넣기</option>' + names().map(n => `<option>${esc(n)}</option>`).join('');
   q('[data-p=public]').textContent = pub ? '전체 보기' : '공개용 보기';
@@ -2656,7 +2674,7 @@ function fromForm(type) {
   return f ? JSON.parse(f.sections) : base();
 }
 function load() {
-  const project = q('#planEvent').value, saved = data.plans.find(p => !p.script && p.project === project), type = saved?.type || q('#planType').value;
+  const project = q('#planEvent').value, saved = data.plans.find(p => !p.free && !p.script && p.project === project), type = saved?.type || q('#planType').value;
   q('#planType').value = type; last = project;
   doc = { project, type, base: saved?.updatedAt || 0, title: saved?.title ?? `${project} 기획안`, cover: parse(saved?.cover, { date: new Date().toLocaleDateString('ko-KR') }), sections: parse(saved?.sections, null) || fromForm(type) };
   dirty = false; history = []; draw();
@@ -2823,7 +2841,7 @@ box.addEventListener('click', async e => {
     const blank = s => ({ ...blankOne(s), ...(s.sub && { sub: s.sub.map(blank) }) });
     const blankOne = s => s.kind === 'table' ? { ...s, rows: s.rows.map((r, n) => n ? r.map((v, c) => c ? '' : v) : r) } : s.kind === 'text' ? { ...s, body: '' } : s.kind === 'prog' ? { ...s, f: {} } : s.kind === 'img' ? { ...s, src: '', body: '' } : s;
     const v = p === 'save' ? { project: doc.project, type, title: doc.title, cover: JSON.stringify(doc.cover), sections: JSON.stringify(list) } : { type, sections: JSON.stringify(list.map(blank)) };
-    const old = data[col].find(o => p === 'save' ? !o.script && o.project === doc.project : o.type === type);
+    const old = data[col].find(o => p === 'save' ? !o.free && !o.script && o.project === doc.project : o.type === type);
     if (p === 'save') {
       if ((old?.updatedAt || 0) !== (doc.base || 0) && !await ask(`${old?.updatedBy || '다른 사람'}님이 그 사이에 저장했어요. 덮어쓸까요?`, { detail: '덮어쓰면 그분이 고친 내용이 사라져요. 취소하고 닫은 뒤 다시 열면 최신 내용을 볼 수 있어요.', danger: '덮어쓰기' })) return;
       v.updatedAt = Date.now(); v.updatedBy = myName || '이름 없음';
@@ -2896,7 +2914,7 @@ setInterval(() => { if (live && !box.hidden) tick(); }, 5000);
 
 // 기획안의 타임테이블(없으면 프로그램 카드)로 장면 만들기
 function fromPlan() {
-  const plan = data.plans.find(p => !p.script && p.project === doc.project);
+  const plan = data.plans.find(p => !p.free && !p.script && p.project === doc.project);
   if (!plan) return null;
   const all = JSON.parse(plan.sections).flatMap(s => [s, ...(s.sub || [])]);
   const out = [];
@@ -3055,6 +3073,130 @@ box.addEventListener('click', async e => {
   else if (a === 'up' || a === 'down') { const k = a === 'up' ? i - 1 : i + 1; if (k < 0 || k >= doc.scenes.length) return; doc.scenes.splice(k, 0, ...doc.scenes.splice(i, 1)); }
   else return;
   keep(); draw();
+});
+}
+// 자유 문서 (plans 컬렉션에 free: true 로 저장)
+{
+const box = document.createElement('div'); box.id = 'memo'; box.hidden = true; document.body.append(box);
+const q = s => box.querySelector(s);
+const btn = (attr, label, title = label) => `<button type="button" ${attr} title="${title}">${label}</button>`;
+box.innerHTML = `<div class="bar"><div class="r">${btn('data-m="close"', '← 닫기')}<select id="memoProject" aria-label="사업"></select><span class="sp"></span>${btn('data-m="word"', '워드 저장')}${btn('data-m="print"', '인쇄·PDF')}${btn('data-m="save"', '저장')}</div>
+<div class="r"><select id="memoStyle" aria-label="글 모양"><option value="" hidden>글 모양</option><option value="div">본문</option><option value="h2">제목</option><option value="h3">소제목</option></select>
+${btn('data-c="bold"', '<b>가</b>', '굵게')}${btn('data-c="italic"', '<i>가</i>', '기울임')}${btn('data-c="underline"', '<u>가</u>', '밑줄')}${btn('data-c="strikeThrough"', '<s>가</s>', '취소선')}
+${btn('data-c="insertUnorderedList"', '• 목록')}${btn('data-c="insertOrderedList"', '1. 목록')}
+${btn('data-c="justifyLeft"', '왼쪽')}${btn('data-c="justifyCenter"', '가운데')}${btn('data-c="justifyRight"', '오른쪽')}
+${btn('data-m="table"', '표 넣기')}${btn('data-m="row"', '+ 행')}${btn('data-m="col"', '+ 열')}${btn('data-c="undo"', '↶', '되돌리기')}${btn('data-c="redo"', '↷', '다시 하기')}</div>
+<div id="memoInfo"></div></div>
+<div id="memoPaper"><input id="memoTitle" placeholder="문서 제목" aria-label="문서 제목" maxlength="100"><div id="memoBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문"></div></div>`;
+const body = q('#memoBody'), title = q('#memoTitle');
+let key, base = 0, dirty = false;
+const find = () => data.plans.find(p => p.free && p.key === key);
+const draftKey = () => `memoDraft:${key}`;
+const newKey = p => `new:${p}`;
+const drop = k => { try { localStorage.removeItem(`memoDraft:${k}`); } catch {} };
+// 붙여넣거나 저장된 글에서 허용한 태그만 남긴다
+const OK = /^(P|DIV|BR|H2|H3|B|STRONG|I|EM|U|S|STRIKE|UL|OL|LI|TABLE|THEAD|TBODY|TR|TD|TH|BLOCKQUOTE|A)$/;
+function clean(html) {
+  const out = document.createElement('div');
+  const walk = (from, to) => from.childNodes.forEach(n => {
+    if (n.nodeType === 3) return to.append(n.textContent);
+    if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE|IFRAME|OBJECT|TITLE|SVG|MATH)$/i.test(n.nodeName)) return;
+    const tag = n.nodeName === 'H1' ? 'H2' : n.nodeName;
+    if (!OK.test(tag)) return walk(n, to);
+    const el = document.createElement(tag);
+    const align = n.style.textAlign || n.getAttribute('align');
+    if (/^(left|center|right)$/.test(align)) el.style.textAlign = align;
+    if (tag === 'A' && /^https?:\/\//i.test(n.getAttribute('href') || '')) { el.href = n.getAttribute('href'); el.target = '_blank'; el.rel = 'noopener'; }
+    for (const a of ['colspan', 'rowspan']) if (/^\d+$/.test(n.getAttribute(a) || '')) el.setAttribute(a, n.getAttribute(a));
+    walk(n, el); to.append(el);
+  });
+  walk(new DOMParser().parseFromString(html, 'text/html').body, out);
+  return out.innerHTML;
+}
+const info = () => {
+  const now = find();
+  q('#memoInfo').textContent = (dirty ? '● 저장 안 됨 · ' : '') + (now ? `마지막 저장: ${now.updatedBy || '이름 없음'}, ${new Date(now.updatedAt).toLocaleString('ko-KR')}` : '아직 저장하지 않은 문서');
+};
+const keep = () => { dirty = true; info(); try { localStorage.setItem(draftKey(), JSON.stringify({ title: title.value, body: body.innerHTML, project: q('#memoProject').value, base })); } catch {} };
+function open(project, saved) {
+  key = saved ? saved.key : newKey(project);
+  base = saved?.updatedAt || 0; dirty = false;
+  const names = [...new Set([...data.projects.map(p => p.name), ...data.tasks.map(t => t.project), project])].filter(Boolean);
+  q('#memoProject').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
+  q('#memoProject').value = project;
+  title.value = saved?.title || '';
+  body.innerHTML = clean(saved?.body || '');
+  box.hidden = false; document.body.classList.add('writing'); box.scrollTop = 0; info();
+  document.execCommand('defaultParagraphSeparator', false, 'div');
+  let d; try { d = JSON.parse(localStorage.getItem(draftKey())); } catch {}
+  const k = key;
+  if (d) ask('저장하지 않은 임시본이 있어요. 불러올까요?').then(ok => {
+    if (k !== key) return;
+    if (!ok) return drop(k);
+    title.value = d.title; body.innerHTML = clean(d.body); q('#memoProject').value = d.project; base = d.base; dirty = true; info();
+  });
+}
+async function save() {
+  const old = find(), name = title.value.trim(), html = clean(body.innerHTML);
+  if (!name) { await notice('문서 제목을 적어 주세요.'); return title.focus(); }
+  if ((old?.updatedAt || 0) !== base && !await ask(`${old?.updatedBy || '다른 사람'}님이 그 사이에 저장했거나 삭제했어요. 지금 내용으로 저장할까요?`, { detail: '다른 사람이 고친 내용은 사라질 수 있어요.', danger: '저장' })) return;
+  if (new Blob([html]).size > 900000) return notice('글이 너무 길어서 저장할 수 없어요. 문서를 나눠 주세요.');
+  const draft = key;
+  if (!old) key = crypto.randomUUID();
+  const v = { free: true, key, project: q('#memoProject').value, title: name, body: html, updatedAt: Date.now(), updatedBy: myName || '이름 없음' };
+  base = v.updatedAt; dirty = false; drop(draft);
+  await (old ? store.update('plans', old.id, v) : store.add('plans', v));
+  info(); toast('저장을 요청했어요.');
+}
+function word() {
+  const name = title.value.trim() || '문서';
+  const html = `<html><head><meta charset="utf-8"><style>body{font-family:'맑은 고딕';font-size:11pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:4px 7px;vertical-align:top}</style></head><body><h1>${esc(name)}</h1>${clean(body.innerHTML)}</body></html>`;
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/msword' })), download: `${name.replace(/[\\/:*?"<>|\n]/g, ' ')}.doc` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+const cell = () => { const n = getSelection().anchorNode; const el = n && (n.nodeType === 1 ? n : n.parentElement)?.closest('td, th'); return el && body.contains(el) ? el : null; };
+box.addEventListener('mousedown', e => { if (e.target.closest('.bar button')) e.preventDefault(); });
+box.addEventListener('click', async e => {
+  const b = e.target.closest('.bar button'); if (!b) return;
+  const { m, c } = b.dataset;
+  if (m === 'close') {
+    if (dirty) { if (!await ask('저장하지 않은 내용을 버릴까요?', { danger: '버리기' })) return; drop(key); }
+    box.hidden = true; document.body.classList.remove('writing'); key = undefined; return;
+  }
+  if (m === 'save') return save();
+  if (m === 'print') return window.print();
+  if (m === 'word') return word();
+  if (!body.contains(getSelection().anchorNode)) body.focus();
+  if (c) document.execCommand(c);
+  else if (m === 'table') document.execCommand('insertHTML', false, `<table><tbody>${'<tr><td><br></td><td><br></td><td><br></td></tr>'.repeat(3)}</tbody></table><div><br></div>`);
+  else {
+    const at = cell(); if (!at) return toast('표 안의 칸을 먼저 눌러 주세요.');
+    const row = at.parentElement, table = at.closest('table');
+    if (m === 'row') { const tr = document.createElement('tr'); for (let n = 0; n < row.cells.length; n++) tr.insertCell().append(document.createElement('br')); row.after(tr); }
+    else { const n = at.cellIndex; [...table.rows].forEach(r => { const td = document.createElement(r.cells[0]?.nodeName || 'td'); td.append(document.createElement('br')); r.insertBefore(td, r.cells[n + 1] || null); }); }
+  }
+  keep();
+});
+q('#memoStyle').onchange = e => { body.focus(); document.execCommand('formatBlock', false, e.target.value); e.target.value = ''; keep(); };
+q('#memoProject').onchange = keep;
+title.oninput = keep; body.oninput = keep;
+body.addEventListener('paste', e => {
+  e.preventDefault();
+  const html = e.clipboardData.getData('text/html');
+  if (html) document.execCommand('insertHTML', false, clean(html));
+  else document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+});
+body.addEventListener('drop', e => e.preventDefault());
+box.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } });
+addEventListener('beforeunload', e => { if (!box.hidden && dirty) e.preventDefault(); });
+$('#memoOpen').onclick = () => $('#docProject').value ? open($('#docProject').value) : toast('사업을 먼저 골라 주세요.');
+$('#linkList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-memo], [data-memo-del]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const o = data.plans.find(x => x.id === (b.dataset.memo || b.dataset.memoDel)); if (!o) return;
+  if (b.dataset.memo) open(o.project, o);
+  else if (await ask(`‘${o.title}’ 문서를 삭제할까요?`, { detail: '되돌릴 수 없어요.', danger: '삭제' })) await store.remove('plans', o.id);
 });
 }
 </script>
