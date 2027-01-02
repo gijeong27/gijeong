@@ -581,7 +581,6 @@ header .logos{cursor:pointer;user-select:none;-webkit-user-select:none;touch-act
 .bday p button{width:auto;margin-left:6px;padding:0 6px;font-size:12px;border:0;background:none;text-decoration:underline;color:#8a5563}
 .bday form{display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px;margin:8px 0 0;padding:0;border:0;background:none}
 .bday form input{flex:1;min-width:0}.bday form button{flex:none;width:auto}
-#bdayList .row{flex-wrap:nowrap;align-items:center}#bdayList .row span{flex:1;min-width:0}
 /* 내 이름 · PIN */
 #whoName{font-weight:600;white-space:nowrap}
 .who #pinBtn{width:auto;flex:none;padding:2px 8px;font-size:11px;font-weight:500}
@@ -1101,6 +1100,7 @@ body.planning{display:block;background:#fff!important;margin:0;padding:0}
 @media (max-width:700px){#memo{padding:0 10px 60px}#memo .bar{margin:0 -10px;padding-bottom:0}#memo .hd{flex-wrap:wrap;height:auto;gap:6px;padding:8px 10px}#memoInfo{order:9;flex-basis:100%;padding-left:6px}#memo .bar .hd select{max-width:104px}#memo .bar .hd .out{width:36px;padding:0}#memo .out span{display:none}#memo .bar [data-m=save]{padding:0 14px}#memo .tools{width:auto;max-width:none;margin:0;border-width:0 0 1px;border-radius:0}#memoPaper{min-height:80vh;margin-top:12px;padding:28px 20px}#memo #memoTitle{font-size:24px}#memo #memoBody{font-size:16px}}
 @media print{body.writing>:not(#memo){display:none!important}body.writing{display:block;background:#fff!important;margin:0;padding:0}#memo{position:static;overflow:visible;padding:0;background:#fff}#memo .bar{display:none}#memoPaper{max-width:none;min-height:0;margin:0;padding:0 12mm;border:0;box-shadow:none}#memoBody{min-height:0}#memoBody:empty:before{content:''}}
 #linkForm:not(.sheet){display:none}
+#profileForm .bdayIn{display:flex;gap:8px}#profileForm .bdayIn input{flex:1;width:0;min-width:0}
 #memo .tools{max-width:calc(100% - 24px)}
 #memo .tools #memoSize{width:52px;padding:0 2px;text-align:center}
 #memo .bar .tools :is([data-f=smaller],[data-f=bigger]){min-width:28px;padding:0;font-size:17px;font-weight:500}
@@ -1327,11 +1327,6 @@ body:has(#mine:not([hidden])) #fab,body:has(#tasks:not([hidden])) #fab{display:n
     <div id="noticeList" class="list"></div>
   </div>
   <div id="profileAdmin" hidden><h2>회원 정보 (관리자 전용)</h2><div id="profileList" class="list"></div></div>
-  <div id="bdayAdmin" hidden>
-    <h2>생일 등록 (관리자 전용)</h2>
-    <form id="bdayForm"><select name="name" class="wide" required aria-label="이름"></select><input name="month" type="number" min="1" max="12" placeholder="월" required aria-label="월"><input name="day" type="number" min="1" max="31" placeholder="일" required aria-label="일"><button class="go">생일 저장</button></form>
-    <div id="bdayList" class="list"></div>
-  </div>
   <details id="chatBox"><summary><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/></svg> 단체 채팅</summary>
   <div class="chat"><div id="pinBar" hidden></div><div id="chatLog" aria-live="polite"></div>
     <form id="chatForm"><input name="text" placeholder="메시지 보내기" maxlength="500" autocomplete="off" required aria-label="메시지"><button class="go">보내기</button></form></div></details>
@@ -1403,7 +1398,7 @@ body:has(#mine:not([hidden])) #fab,body:has(#tasks:not([hidden])) #fab{display:n
   <button type="button" class="x" id="close" aria-label="닫기">×</button>
 </dialog>
 
-<dialog id="profileDialog"><button type="button" class="x" aria-label="닫기">×</button><h2 id="profileName"></h2><form id="profileForm"><label class="field"><span>학번</span><input name="sid" inputmode="numeric" maxlength="12" autocomplete="off"></label><label class="field"><span>연락처</span><input name="phone" type="tel" maxlength="20" autocomplete="off"></label><label class="field"><span>학년</span><input name="grade" maxlength="10" autocomplete="off"></label><label class="field"><span>맡은 역할</span><input name="role" maxlength="40" autocomplete="off"></label><label class="field"><span>좋아하는 것</span><input name="like" maxlength="100" autocomplete="off"></label><label class="field"><span>MBTI</span><input name="mbti" maxlength="4" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"></label><label class="field full"><span>메모</span><textarea name="memo" maxlength="500"></textarea></label><div class="actions"><button type="button" id="profileDrop">정보 삭제</button><button class="go">저장</button></div></form></dialog>
+<dialog id="profileDialog"><button type="button" class="x" aria-label="닫기">×</button><h2 id="profileName"></h2><form id="profileForm"><label class="field"><span>학번</span><input name="sid" inputmode="numeric" maxlength="12" autocomplete="off"></label><label class="field"><span>연락처</span><input name="phone" type="tel" maxlength="20" autocomplete="off"></label><div class="field"><span>생일</span><div class="bdayIn"><input name="bmonth" type="number" min="1" max="12" placeholder="월" aria-label="생일 월"><input name="bdate" type="number" min="1" max="31" placeholder="일" aria-label="생일 일"></div></div><label class="field"><span>학년</span><input name="grade" maxlength="10" autocomplete="off"></label><label class="field"><span>맡은 역할</span><input name="role" maxlength="40" autocomplete="off"></label><label class="field"><span>좋아하는 것</span><input name="like" maxlength="100" autocomplete="off"></label><label class="field"><span>MBTI</span><input name="mbti" maxlength="4" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"></label><label class="field full"><span>메모</span><textarea name="memo" maxlength="500"></textarea></label><div class="actions"><button type="button" id="profileDrop">정보 삭제</button><button class="go">저장</button></div></form></dialog>
 <script type="module">
 // ▼▼ Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)의 값을 붙여넣으세요 ▼▼
 const firebaseConfig = {
@@ -1626,24 +1621,39 @@ if (!firebaseConfig.apiKey) {
 }
 
 // 회원 정보 (관리자 전용)
-let profileId = null;
+let profileId = null, profilePerson = '';
+const bdayOf = name => data.birthdays.find(b => b.name === name);
+const bdayText = b => `${+b.date.slice(0, 2)}월 ${+b.date.slice(3)}일`;
+// 함께하는 사람 + 명단에서 빠졌지만 정보나 생일이 남은 사람
+function rosterRows() {
+  const list = data.members.map(m => ({ id: m.id, name: m.name }));
+  const add = (id, name) => { if (!list.some(x => x.id === id || x.name === name)) list.push({ id, name, gone: true }); };
+  profiles.forEach(p => { if (!data.members.some(m => m.id === p.id)) add(p.id, p.name); });
+  data.birthdays.forEach(b => add('b-' + b.id, b.name));
+  return list;
+}
 function renderProfiles() {
   $('#profileAdmin').hidden = !isAdmin;
-  const gone = profiles.filter(p => !data.members.some(m => m.id === p.id)).map(p => ({ id: p.id, name: p.name + ' (삭제된 사람)' }));
-  $('#profileList').innerHTML = !isAdmin ? '' : [...data.members, ...gone].map(m => {
-    const p = profiles.find(x => x.id === m.id);
-    return `<div class="row"><button type="button" class="profileBtn" data-profile="${esc(m.id)}"><b>${esc(m.name)}</b><small>${p ? esc(p.role || '입력됨') : '아직 없음'}</small></button></div>`;
+  $('#profileList').innerHTML = !isAdmin ? '' : rosterRows().map(m => {
+    const p = profiles.find(x => x.id === m.id), b = bdayOf(m.name);
+    const filled = p && ['sid', 'phone', 'grade', 'like', 'mbti', 'memo'].some(k => p[k]);
+    const info = [p?.role || (filled ? '입력됨' : ''), b && `생일 ${bdayText(b)}`].filter(Boolean).join(' · ');
+    return `<div class="row"><button type="button" class="profileBtn" data-profile="${esc(m.id)}"><b>${esc(m.name)}${m.gone ? ' (삭제된 사람)' : ''}</b><small>${esc(info || '아직 없음')}</small></button></div>`;
   }).join('') || '<div class="empty">함께하는 사람을 먼저 추가해 주세요.</div>';
 }
 $('#profileList').addEventListener('click', e => {
-  const b = e.target.closest('[data-profile]');
-  if (!b || !isAdmin) return;
-  profileId = b.dataset.profile;
-  const p = profiles.find(x => x.id === profileId), f = $('#profileForm');
+  const btn = e.target.closest('[data-profile]');
+  if (!btn || !isAdmin) return;
+  profileId = btn.dataset.profile;
+  const person = rosterRows().find(x => x.id === profileId);
+  if (!person) return;
+  profilePerson = person.name;
+  const p = profiles.find(x => x.id === profileId), b = bdayOf(person.name), f = $('#profileForm');
   f.reset();
   for (const el of f.querySelectorAll('[name]')) el.value = p?.[el.name] || '';
-  $('#profileName').textContent = data.members.find(m => m.id === profileId)?.name || p?.name || '';
-  $('#profileDrop').hidden = !p;
+  if (b) { f.elements.bmonth.value = +b.date.slice(0, 2); f.elements.bdate.value = +b.date.slice(3); }
+  $('#profileName').textContent = person.name + (person.gone ? ' (삭제된 사람)' : '');
+  $('#profileDrop').hidden = !p && !b;
   $('#profileDialog').showModal();
 });
 $('#profileDialog .x').onclick = () => $('#profileDialog').close();
@@ -1654,12 +1664,24 @@ const profileDone = async (job, message) => {
 $('#profileForm').onsubmit = e => {
   e.preventDefault();
   if (!isAdmin) return;
-  const v = Object.fromEntries(new FormData(e.target));
-  profileDone(store.saveProfile(profileId, { ...v, mbti: v.mbti.trim().toUpperCase(), name: $('#profileName').textContent }), '저장했어요.');
+  const { bmonth, bdate, ...v } = Object.fromEntries(new FormData(e.target));
+  let date = '';
+  if (bmonth || bdate) {
+    if (!bmonth || !bdate || new Date(2024, bmonth - 1, +bdate).getDate() !== +bdate) return toast('생일의 월과 일을 확인해 주세요.');
+    date = String(+bmonth).padStart(2, '0') + '-' + String(+bdate).padStart(2, '0');
+  }
+  // 생일은 모두가 축하할 수 있게 생일 목록에 따로 저장한다
+  const old = bdayOf(profilePerson);
+  const saveBday = async () => {
+    if (date) await store.put('birthdays', old?.id, { name: profilePerson, date });
+    else if (old) await store.remove('birthdays', old.id);
+  };
+  profileDone(Promise.all([store.saveProfile(profileId, { ...v, mbti: v.mbti.trim().toUpperCase(), name: profilePerson }), saveBday()]), '저장했어요.');
 };
 $('#profileDrop').onclick = () => {
   if ($('#profileDrop').dataset.sure !== profileId) { $('#profileDrop').dataset.sure = profileId; $('#profileDrop').textContent = '한 번 더 누르면 삭제'; return; }
-  profileDone(store.dropProfile(profileId), '삭제했어요.');
+  const old = bdayOf(profilePerson);
+  profileDone(Promise.all([store.dropProfile(profileId), old && store.remove('birthdays', old.id)]), '삭제했어요.');
 };
 $('#profileDialog').addEventListener('close', () => { delete $('#profileDrop').dataset.sure; $('#profileDrop').textContent = '정보 삭제'; });
 
@@ -1723,12 +1745,6 @@ function renderBirthdays() {
     const list = data.wishes.filter(w => w.to === card.dataset.to && w.year === year).sort((a, b) => a.at - b.at);
     card.querySelector('.wishes').innerHTML = list.map(w => `<p><b>${esc(w.who)}</b> ${esc(w.text)}${isAdmin || w.who === myName ? `<button type="button" data-del="wishes:${w.id}">삭제</button>` : ''}</p>`).join('') || '<p>아직 남긴 말이 없어요.</p>';
   });
-  $('#bdayAdmin').hidden = !isAdmin;
-  if (!isAdmin) return;
-  const select = $('#bdayForm').elements.name, chosen = select.value;
-  select.innerHTML = '<option value="">이름 선택</option>' + data.members.map(m => `<option>${esc(m.name)}</option>`).join('');
-  select.value = chosen;
-  fill('#bdayList', [...data.birthdays].sort((a, b) => a.date.localeCompare(b.date)).map(b => `<div class="row"><span><b>${esc(b.name)}</b> ${+b.date.slice(0, 2)}월 ${+b.date.slice(3)}일</span><button data-del="birthdays:${b.id}">삭제</button></div>`).join(''), '등록한 생일이 없어요.');
 }
 function renderChat() {
   const log = $('#chatLog'), list = [...data.chats].sort((a, b) => a.at - b.at).slice(-200);
@@ -2499,17 +2515,6 @@ $('#chatBox .chat').addEventListener('click', e => {
   else store.update('chats', c.id, { pinned: !c.pinned });
 });
 setInterval(() => document.querySelectorAll('#memberList [data-busy]').forEach(el => el.outerHTML = busyTag(el.dataset.busy)), 60000);
-$('#bdayForm').onsubmit = e => {
-  e.preventDefault();
-  if (!isAdmin) return;
-  const v = Object.fromEntries(new FormData(e.target)), month = +v.month, day = +v.day;
-  if (new Date(2024, month - 1, day).getDate() !== day) return toast('없는 날짜예요.');
-  const date = String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
-  const old = data.birthdays.find(b => b.name === v.name);
-  old ? store.update('birthdays', old.id, { date }) : store.add('birthdays', { name: v.name, date });
-  e.target.reset();
-  toast('생일을 저장했어요.');
-};
 $('#bdayCards').addEventListener('submit', e => {
   e.preventDefault();
   if (!myName) return toast('‘내 이름’을 먼저 골라 주세요.');
